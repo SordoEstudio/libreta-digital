@@ -9,7 +9,9 @@ const PatchSchema = z.object({
   nombre: z.string().min(1).optional(),
   nivel: z.string().nullable().optional(),
   turno: z.enum(['mañana', 'tarde', 'noche']).nullable().optional(),
-  escala_id: zId().nullable().optional(),
+  escala_id:            zId().nullable().optional(),
+  escala_conceptual_id: z.string().uuid().nullable().optional(),
+  concepto_aprobacion:  z.string().nullable().optional(),
 }).strict()
 
 type Params = { params: Promise<{ id: string }> }

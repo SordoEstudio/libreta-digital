@@ -61,7 +61,7 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
   const { data: cursos } = selectedAño
     ? await supabase
         .from('cursos')
-        .select('id, nombre, nivel, turno')
+        .select('id, nombre, nivel, turno, escala_conceptual_id, concepto_aprobacion')
         .eq('año_lectivo_id', selectedAño.id)
         .is('deleted_at', null)
         .order('nombre')
@@ -178,6 +178,9 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
                             initialNombre={c.nombre}
                             initialNivel={c.nivel ?? null}
                             initialTurno={c.turno ?? null}
+                            initialEscalaConceptualId={c.escala_conceptual_id ?? null}
+                            initialConceptoAprobacion={c.concepto_aprobacion ?? null}
+                            escalasConceptuales={escalasOpciones}
                           />
                           <EliminarCursoButton
                             cursoId={c.id}
@@ -290,14 +293,14 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
       {/* Escala conceptual */}
       <div className="flex items-start justify-between rounded-lg border px-4 py-3 gap-4 flex-wrap">
         <div>
-          <p className="text-sm font-medium">Escala de calificación conceptual</p>
-          <p className="text-xs text-muted-foreground">Usada en evaluaciones con tipo conceptual</p>
+          <p className="text-sm font-medium">Escala conceptual predeterminada</p>
+          <p className="text-xs text-muted-foreground">Default para nuevos cursos; se puede cambiar por curso individualmente</p>
         </div>
         <EscalaConceptualForm
           instId={inst.id}
           escalas={escalasOpciones}
-          currentEscalaId={(inst as { escala_conceptual_id?: string | null }).escala_conceptual_id ?? null}
-          currentAprobacion={(inst as { concepto_aprobacion?: string | null }).concepto_aprobacion ?? null}
+          currentEscalaId={inst.escala_conceptual_id ?? null}
+          currentAprobacion={inst.concepto_aprobacion ?? null}
         />
       </div>
 

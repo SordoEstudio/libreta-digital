@@ -230,7 +230,7 @@ export type Database = {
           },
         ]
       }
-      aÃ±os_lectivos: {
+      años_lectivos: {
         Row: {
           activo: boolean
           cerrado_at: string | null
@@ -273,7 +273,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "aÃ±os_lectivos_institucion_id_fkey"
+            foreignKeyName: "años_lectivos_institucion_id_fkey"
             columns: ["institucion_id"]
             isOneToOne: false
             referencedRelation: "instituciones"
@@ -604,9 +604,11 @@ export type Database = {
       }
       cursos: {
         Row: {
-          aÃ±o_lectivo_id: string
+          año_lectivo_id: string
+          concepto_aprobacion: string | null
           created_at: string
           deleted_at: string | null
+          escala_conceptual_id: string | null
           escala_id: string | null
           id: string
           institucion_id: string
@@ -617,9 +619,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          aÃ±o_lectivo_id: string
+          año_lectivo_id: string
+          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
+          escala_conceptual_id?: string | null
           escala_id?: string | null
           id?: string
           institucion_id: string
@@ -629,9 +633,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          aÃ±o_lectivo_id?: string
+          año_lectivo_id?: string
+          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
+          escala_conceptual_id?: string | null
           escala_id?: string | null
           id?: string
           institucion_id?: string
@@ -642,10 +648,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "cursos_aÃ±o_lectivo_id_fkey"
-            columns: ["aÃ±o_lectivo_id"]
+            foreignKeyName: "cursos_año_lectivo_id_fkey"
+            columns: ["año_lectivo_id"]
             isOneToOne: false
-            referencedRelation: "aÃ±os_lectivos"
+            referencedRelation: "años_lectivos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cursos_escala_conceptual_id_fkey"
+            columns: ["escala_conceptual_id"]
+            isOneToOne: false
+            referencedRelation: "escalas_conceptuales"
             referencedColumns: ["id"]
           },
           {
@@ -1925,7 +1938,7 @@ export type Database = {
       periodos: {
         Row: {
           activo: boolean
-          aÃ±o_lectivo_id: string
+          año_lectivo_id: string
           cerrado_at: string | null
           cerrado_por: string | null
           created_at: string
@@ -1943,7 +1956,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activo?: boolean
-          aÃ±o_lectivo_id: string
+          año_lectivo_id: string
           cerrado_at?: string | null
           cerrado_por?: string | null
           created_at?: string
@@ -1960,7 +1973,7 @@ export type Database = {
         }
         Update: {
           activo?: boolean
-          aÃ±o_lectivo_id?: string
+          año_lectivo_id?: string
           cerrado_at?: string | null
           cerrado_por?: string | null
           created_at?: string
@@ -1977,10 +1990,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "periodos_aÃ±o_lectivo_id_fkey"
-            columns: ["aÃ±o_lectivo_id"]
+            foreignKeyName: "periodos_año_lectivo_id_fkey"
+            columns: ["año_lectivo_id"]
             isOneToOne: false
-            referencedRelation: "aÃ±os_lectivos"
+            referencedRelation: "años_lectivos"
             referencedColumns: ["id"]
           },
           {
@@ -2274,4 +2287,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

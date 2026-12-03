@@ -84,15 +84,17 @@ export default async function NotasPage({ params, searchParams }: Params) {
     .eq('id', inst.id)
     .single()
 
-  const { data: escalaValoresRaw } = instData?.escala_conceptual_id
+  const effectiveEscalaId = cursoData?.escala_conceptual_id ?? instData?.escala_conceptual_id ?? null
+  const conceptoAprobacion = cursoData?.concepto_aprobacion ?? instData?.concepto_aprobacion ?? null
+
+  const { data: escalaValoresRaw } = effectiveEscalaId
     ? await supabase
         .from('escala_conceptual_valores')
         .select('codigo, label, orden')
-        .eq('escala_id', instData.escala_conceptual_id)
+        .eq('escala_id', effectiveEscalaId)
         .order('orden')
     : { data: [] as EscalaConceptualValor[] }
   const escalaConceptual: EscalaConceptualValor[] = (escalaValoresRaw ?? []) as EscalaConceptualValor[]
-  const conceptoAprobacion = (instData as { concepto_aprobacion?: string | null } | null)?.concepto_aprobacion ?? null
 
   const permiteRecuperatorio = !!evaluacion.permite_recuperatorio
   const esRecuperatorio = !!evaluacion.recuperatorio_de_evaluacion_id

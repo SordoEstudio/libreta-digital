@@ -61,15 +61,6 @@ export default async function BoletinPage({ params }: Params) {
 
   if (!alumno) notFound()
 
-  const { data: escalaConceptualValoresRaw } = (inst as { escala_conceptual_id?: string | null }).escala_conceptual_id
-    ? await supabase
-        .from('escala_conceptual_valores')
-        .select('codigo, label, orden')
-        .eq('escala_id', (inst as { escala_conceptual_id: string }).escala_conceptual_id)
-        .order('orden')
-    : { data: [] as EscalaConceptualValor[] }
-  const escalaConceptualValores: EscalaConceptualValor[] = (escalaConceptualValoresRaw ?? []) as EscalaConceptualValor[]
-
   const { data: notas } = await supabase
     .from('notas')
     .select(`
@@ -171,6 +162,7 @@ export default async function BoletinPage({ params }: Params) {
   let añoLectivoId: string | null = null
   let cursoNombre: string | undefined
   let añoNombre: string | undefined
+  let cursoEscalaId: string | null = null
   if (cursoBoletin) {
     const { data: cursoRow } = await supabase
       .from('cursos')
@@ -179,6 +171,7 @@ export default async function BoletinPage({ params }: Params) {
       .single()
     cursoNombre = cursoRow?.nombre
     añoLectivoId = cursoRow?.año_lectivo_id ?? null
+    cursoEscalaId = cursoRow?.escala_conceptual_id ?? null
     if (añoLectivoId) {
       const { data: añoRow } = await supabase
         .from('años_lectivos')
@@ -188,6 +181,16 @@ export default async function BoletinPage({ params }: Params) {
       añoNombre = añoRow?.nombre
     }
   }
+
+  const effectiveEscalaId = cursoEscalaId ?? inst.escala_conceptual_id ?? null
+  const { data: escalaConceptualValoresRaw } = effectiveEscalaId
+    ? await supabase
+        .from('escala_conceptual_valores')
+        .select('codigo, label, orden')
+        .eq('escala_id', effectiveEscalaId)
+        .order('orden')
+    : { data: [] as EscalaConceptualValor[] }
+  const escalaConceptualValores: EscalaConceptualValor[] = (escalaConceptualValoresRaw ?? []) as EscalaConceptualValor[]
 
   type PeriodoBoletin = { id: string; nombre: string; orden: number; publicado_at: string | null }
   const { data: periodosAnoData } = añoLectivoId
