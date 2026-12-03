@@ -6,6 +6,7 @@ import { Layers } from 'lucide-react'
 import NuevaPlantillaSheet from './nueva-plantilla-sheet'
 import EliminarPlantillaButton from './eliminar-plantilla-button'
 import AplicarPlantillaTodas from './aplicar-plantilla-todas-button'
+import SumarPlantillaTodas from './sumar-plantilla-todas-button'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -73,6 +74,7 @@ export default async function DimensionPlantillasPage({ params }: Props) {
                 </p>
               </div>
               <div className="flex items-center gap-1">
+                <SumarPlantillaTodas plantillaId={p.id} plantillaNombre={p.nombre} />
                 <AplicarPlantillaTodas plantillaId={p.id} plantillaNombre={p.nombre} />
                 <EliminarPlantillaButton plantillaId={p.id} plantillaNombre={p.nombre} />
               </div>
