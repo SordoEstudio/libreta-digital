@@ -17,6 +17,7 @@ import EditarMateriaSheet from '../cursos/[curso_id]/editar-materia-sheet'
 import EditarCursoSheet from './editar-curso-sheet'
 import EliminarCursoButton from './eliminar-curso-button'
 import EliminarMateriaButton from './eliminar-materia-button'
+import EscalaConceptualForm from './escala-conceptual-form'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -33,7 +34,7 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
 
   const { data: inst } = await supabase
     .from('instituciones')
-    .select('id, nombre, logo_cuadrado_url, logo_rectangular_url, termino_recuperatorio, director_nombre, director_cargo')
+    .select('id, nombre, logo_cuadrado_url, logo_rectangular_url, termino_recuperatorio, director_nombre, director_cargo, escala_conceptual_id, concepto_aprobacion')
     .eq('slug', slug)
     .is('deleted_at', null)
     .single()
@@ -77,6 +78,19 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
         .is('deleted_at', null)
         .order('materias_catalogo(nombre)')
     : { data: null }
+
+  const { data: escalasConceptuales } = await supabase
+    .from('escalas_conceptuales')
+    .select('id, nombre, escala_conceptual_valores(codigo, label, orden)')
+    .order('nombre')
+
+  type EscalaConceptualOpcion = { id: string; nombre: string; valores: Array<{codigo: string; label: string; orden: number}> }
+  const escalasOpciones: EscalaConceptualOpcion[] = (escalasConceptuales ?? []).map(e => ({
+    id: e.id,
+    nombre: e.nombre,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    valores: ((e.escala_conceptual_valores ?? []) as any[]).map(v => ({ codigo: v.codigo, label: v.label, orden: v.orden })),
+  }))
 
   type Periodo = { id: string; nombre: string; orden: number }
   const periodos = selectedAño
@@ -270,6 +284,20 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
         <TerminoRecuperatorioForm
           instId={inst.id}
           value={inst.termino_recuperatorio ?? 'Recuperatorio'}
+        />
+      </div>
+
+      {/* Escala conceptual */}
+      <div className="flex items-start justify-between rounded-lg border px-4 py-3 gap-4 flex-wrap">
+        <div>
+          <p className="text-sm font-medium">Escala de calificación conceptual</p>
+          <p className="text-xs text-muted-foreground">Usada en evaluaciones con tipo conceptual</p>
+        </div>
+        <EscalaConceptualForm
+          instId={inst.id}
+          escalas={escalasOpciones}
+          currentEscalaId={(inst as { escala_conceptual_id?: string | null }).escala_conceptual_id ?? null}
+          currentAprobacion={(inst as { concepto_aprobacion?: string | null }).concepto_aprobacion ?? null}
         />
       </div>
 

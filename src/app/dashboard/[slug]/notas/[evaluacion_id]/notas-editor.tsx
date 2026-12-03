@@ -12,7 +12,7 @@ import { Save, Loader2, Download, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import * as XLSX from 'xlsx'
-import { VALORES_CONCEPTUALES } from '@/lib/conceptual'
+import { VALORES_CONCEPTUALES, isAprobadoConceptual, type EscalaConceptualValor } from '@/lib/conceptual'
 import { useInstitucionConfig } from '@/lib/institucion-config'
 
 interface Alumno {
@@ -57,6 +57,8 @@ interface NotasEditorProps {
   escalaMin?: number | null
   escalaMax?: number | null
   isCerrado?: boolean
+  escalaConceptual?: EscalaConceptualValor[] | null
+  conceptoAprobacion?: string | null
 }
 
 type SortDir = 'asc' | 'desc'
@@ -77,7 +79,10 @@ export function NotasEditor({
   alumnos, notasExistentes, dimensiones, slug,
   notaAprobacion, permiteRecuperatorio, recuperatorioId, esRecuperatorio, esConcepto,
   eligibles, escalaMin, escalaMax, isCerrado,
+  escalaConceptual, conceptoAprobacion,
 }: NotasEditorProps) {
+  const escalaConc = escalaConceptual ?? []
+  const hasConceptoAprobacion = !!conceptoAprobacion && escalaConc.length > 0
   const { terminoRecuperatorio } = useInstitucionConfig()
   const hasDims = dimensiones.length > 0
 
@@ -223,8 +228,11 @@ export function NotasEditor({
         if (raw.toUpperCase() === 'A') {
           return { alumno_id: a.id, valor_numerico: null, valor_literal: 'A' }
         }
-        const num = raw !== '' ? parseFloat(raw) : null
         const obs = observaciones[a.id]?.trim()
+        if (esConcepto) {
+          return { alumno_id: a.id, valor_numerico: null, valor_literal: raw || null, ...(obs ? { observacion: obs } : {}) }
+        }
+        const num = raw !== '' ? parseFloat(raw) : null
         return { alumno_id: a.id, valor_numerico: num, valor_literal: null, ...(obs ? { observacion: obs } : {}) }
       })
     }
@@ -258,19 +266,25 @@ export function NotasEditor({
     }
   }
 
-  const countBelowThreshold = notaAprobacion !== null && !hasDims
-    ? alumnos.filter(a => {
-        const v = valores[a.id] ?? ''
-        return v.toUpperCase() === 'A' || (v !== '' && parseFloat(v) < notaAprobacion!)
-      }).length
-    : notaAprobacion !== null && hasDims
-      ? alumnos.filter(a =>
-          dimensiones.some(dim => {
-            const raw = valoresDim[a.id]?.[dim.id] ?? ''
-            return raw.toUpperCase() === 'A' || (raw !== '' && parseFloat(raw) < notaAprobacion!)
-          })
-        ).length
-      : 0
+  function isFallado(valor: string, dimTipo?: string): boolean {
+    if (!valor) return false
+    if (valor.toUpperCase() === 'A') return true
+    const isConc = esConcepto || dimTipo === 'conceptual'
+    if (isConc && hasConceptoAprobacion) {
+      return isAprobadoConceptual(valor, escalaConc, conceptoAprobacion!) === false
+    }
+    if (notaAprobacion !== null) {
+      const num = parseFloat(valor)
+      return Number.isFinite(num) && num < notaAprobacion
+    }
+    return false
+  }
+
+  const countBelowThreshold = !hasDims
+    ? alumnos.filter(a => isFallado(valores[a.id] ?? '')).length
+    : alumnos.filter(a =>
+        dimensiones.some(dim => isFallado(valoresDim[a.id]?.[dim.id] ?? '', dim.tipo))
+      ).length
 
   async function handleGenerar() {
     setGenerando(true)
@@ -316,7 +330,7 @@ export function NotasEditor({
                 <>
                   <TableHead className="w-32">Nota</TableHead>
                   <TableHead>Observación</TableHead>
-                  {notaAprobacion !== null && <TableHead className="w-28">Resultado</TableHead>}
+                  {(notaAprobacion !== null || hasConceptoAprobacion) && <TableHead className="w-28">Resultado</TableHead>}
                 </>
               )}
             </TableRow>
@@ -330,10 +344,18 @@ export function NotasEditor({
                     const dimEligible = !eligibles || eligibles.get(alumno.id)?.has(dim.id)
                     const dimVal = valoresDim[alumno.id]?.[dim.id] ?? ''
                     const isAusenteDim = dimVal.toUpperCase() === 'A'
-                    const cellVal = parseFloat(dimVal)
-                    const inputStatusClass = dimEligible && !isAusenteDim && notaAprobacion != null && Number.isFinite(cellVal)
-                      ? cellVal >= notaAprobacion ? 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700' : 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
-                      : ''
+                    const GREEN = 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700'
+                    const RED   = 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
+                    let inputStatusClass = ''
+                    if (dimEligible && dimVal && !isAusenteDim) {
+                      if (dim.tipo === 'conceptual' && hasConceptoAprobacion) {
+                        const ap = isAprobadoConceptual(dimVal, escalaConc, conceptoAprobacion!)
+                        if (ap !== null) inputStatusClass = ap ? GREEN : RED
+                      } else if (notaAprobacion != null) {
+                        const cellVal = parseFloat(dimVal)
+                        if (Number.isFinite(cellVal)) inputStatusClass = cellVal >= notaAprobacion ? GREEN : RED
+                      }
+                    }
                     return (
                       <TableCell key={dim.id}>
                         {!dimEligible ? (
@@ -372,10 +394,39 @@ export function NotasEditor({
                     <TableCell>
                       {(() => {
                         const sv = valores[alumno.id] ?? ''
-                        const sn = parseFloat(sv)
-                        const sc = notaAprobacion !== null && sv.toUpperCase() !== 'A' && Number.isFinite(sn)
-                          ? sn >= notaAprobacion ? 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700' : 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
-                          : ''
+                        const isAusente = sv.toUpperCase() === 'A'
+                        const GREEN = 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700'
+                        const RED   = 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
+                        let sc = ''
+                        if (sv && !isAusente) {
+                          if (esConcepto && hasConceptoAprobacion) {
+                            const ap = isAprobadoConceptual(sv, escalaConc, conceptoAprobacion!)
+                            if (ap !== null) sc = ap ? GREEN : RED
+                          } else if (notaAprobacion !== null) {
+                            const sn = parseFloat(sv)
+                            if (Number.isFinite(sn)) sc = sn >= notaAprobacion ? GREEN : RED
+                          }
+                        }
+                        const valoresConceptuales = escalaConc.length > 0 ? escalaConc : [...VALORES_CONCEPTUALES]
+                        if (esConcepto) {
+                          return (
+                            <Select
+                              value={sv}
+                              onValueChange={v => handleChange(alumno.id, v ?? '')}
+                              disabled={!!isCerrado}
+                            >
+                              <SelectTrigger className={`w-36 h-8 text-xs ${sc}`}>
+                                <SelectValue placeholder="—" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="A">Ausente</SelectItem>
+                                {valoresConceptuales.map(v => (
+                                  <SelectItem key={v.codigo} value={v.codigo}>{v.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )
+                        }
                         return (
                           <Input
                             type="text"
@@ -383,7 +434,7 @@ export function NotasEditor({
                             value={sv}
                             disabled={!!isCerrado}
                             onChange={e => handleChange(alumno.id, e.target.value.toUpperCase() === 'A' ? 'A' : e.target.value)}
-                            className={`w-24 ${sv.toUpperCase() === 'A' ? 'text-orange-600 font-bold text-center' : ''} ${sc} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
+                            className={`w-24 ${isAusente ? 'text-orange-600 font-bold text-center' : ''} ${sc} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
                           />
                         )
                       })()}
@@ -398,14 +449,22 @@ export function NotasEditor({
                         className="min-w-40 disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground"
                       />
                     </TableCell>
-                    {notaAprobacion !== null && (
+                    {(notaAprobacion !== null || hasConceptoAprobacion) && (
                       <TableCell className="text-sm">
                         {(() => {
                           const v = valores[alumno.id] ?? ''
-                          if (v === '' || v.toUpperCase() === 'A') return <span className="text-muted-foreground">—</span>
-                          return parseFloat(v) < notaAprobacion
-                            ? <span className="text-destructive font-medium">✗ Reprobado</span>
-                            : <span className="text-green-600 font-medium">✓ Aprobado</span>
+                          if (!v || v.toUpperCase() === 'A') return <span className="text-muted-foreground">—</span>
+                          let aprobado: boolean
+                          if (esConcepto && hasConceptoAprobacion) {
+                            const result = isAprobadoConceptual(v, escalaConc, conceptoAprobacion!)
+                            if (result === null) return <span className="text-muted-foreground">—</span>
+                            aprobado = result
+                          } else {
+                            aprobado = parseFloat(v) >= (notaAprobacion ?? Infinity)
+                          }
+                          return aprobado
+                            ? <span className="text-green-600 font-medium">✓ Aprobado</span>
+                            : <span className="text-destructive font-medium">✗ Reprobado</span>
                         })()}
                       </TableCell>
                     )}
@@ -428,7 +487,7 @@ export function NotasEditor({
         </Button>
       </div>
 
-      {permiteRecuperatorio && !esRecuperatorio && !esConcepto && (
+      {permiteRecuperatorio && !esRecuperatorio && (!esConcepto || hasConceptoAprobacion) && (
         <div className="flex items-center justify-between rounded-md border p-3 bg-muted/30">
           <p className="text-sm text-muted-foreground">
             {recuperatorioId
@@ -456,7 +515,7 @@ export function NotasEditor({
         </div>
       )}
 
-      {esRecuperatorio && !esConcepto && (
+      {esRecuperatorio && (!esConcepto || hasConceptoAprobacion) && (
         <p className="text-sm text-muted-foreground">Esta es la instancia de {terminoRecuperatorio.toLowerCase()}.</p>
       )}
     </div>

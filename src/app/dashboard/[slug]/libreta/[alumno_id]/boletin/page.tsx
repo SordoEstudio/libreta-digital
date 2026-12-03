@@ -8,7 +8,7 @@ import { ArrowLeft } from 'lucide-react'
 import PrintButton from './print-button'
 import ObservacionEditor from './observacion-editor'
 import FirmasSection from './firmas-section'
-import { labelConceptual } from '@/lib/conceptual'
+import { labelConceptual, labelFromScale, type EscalaConceptualValor } from '@/lib/conceptual'
 import { isPublicadoParaCurso, PeriodoCierreOverride } from '@/lib/cierre-periodo'
 
 type Params = { params: Promise<{ slug: string; alumno_id: string }> }
@@ -20,7 +20,7 @@ export default async function BoletinPage({ params }: Params) {
   const supabase = await createClient()
   const { data: inst } = await supabase
     .from('instituciones')
-    .select('id, nombre, logo_rectangular_url, director_nombre, director_cargo')
+    .select('id, nombre, logo_rectangular_url, director_nombre, director_cargo, escala_conceptual_id')
     .eq('slug', slug)
     .single()
 
@@ -60,6 +60,15 @@ export default async function BoletinPage({ params }: Params) {
     .single()
 
   if (!alumno) notFound()
+
+  const { data: escalaConceptualValoresRaw } = (inst as { escala_conceptual_id?: string | null }).escala_conceptual_id
+    ? await supabase
+        .from('escala_conceptual_valores')
+        .select('codigo, label, orden')
+        .eq('escala_id', (inst as { escala_conceptual_id: string }).escala_conceptual_id)
+        .order('orden')
+    : { data: [] as EscalaConceptualValor[] }
+  const escalaConceptualValores: EscalaConceptualValor[] = (escalaConceptualValoresRaw ?? []) as EscalaConceptualValor[]
 
   const { data: notas } = await supabase
     .from('notas')
@@ -316,8 +325,11 @@ export default async function BoletinPage({ params }: Params) {
     if (nota.valor_literal === 'A') return 'Ausente'
     if (nota.valor_numerico !== null) return nota.valor_numerico.toString()
     const dim = nota.materias_dimensiones as Dimension | null
-    if (nota.valor_literal && (dim?.tipo === 'conceptual' || nota._ev.tipo === 'concepto'))
-      return labelConceptual(nota.valor_literal)
+    if (nota.valor_literal && (dim?.tipo === 'conceptual' || nota._ev.tipo === 'concepto')) {
+      return escalaConceptualValores.length > 0
+        ? labelFromScale(nota.valor_literal, escalaConceptualValores)
+        : labelConceptual(nota.valor_literal)
+    }
     return nota.valor_literal ?? '—'
   }
 

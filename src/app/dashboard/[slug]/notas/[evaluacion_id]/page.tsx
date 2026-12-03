@@ -4,6 +4,7 @@ import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { NotasEditor } from './notas-editor'
+import { isAprobadoConceptual, type EscalaConceptualValor } from '@/lib/conceptual'
 import EditarEvaluacionSheet from '@/app/dashboard/[slug]/materias/[materia_id]/evaluaciones/editar-evaluacion-sheet'
 import { isCerradoParaCurso, PeriodoCierreOverride } from '@/lib/cierre-periodo'
 
@@ -79,9 +80,19 @@ export default async function NotasPage({ params, searchParams }: Params) {
 
   const { data: instData } = await supabase
     .from('instituciones')
-    .select('nota_aprobacion')
+    .select('nota_aprobacion, escala_conceptual_id, concepto_aprobacion')
     .eq('id', inst.id)
     .single()
+
+  const { data: escalaValoresRaw } = instData?.escala_conceptual_id
+    ? await supabase
+        .from('escala_conceptual_valores')
+        .select('codigo, label, orden')
+        .eq('escala_id', instData.escala_conceptual_id)
+        .order('orden')
+    : { data: [] as EscalaConceptualValor[] }
+  const escalaConceptual: EscalaConceptualValor[] = (escalaValoresRaw ?? []) as EscalaConceptualValor[]
+  const conceptoAprobacion = (instData as { concepto_aprobacion?: string | null } | null)?.concepto_aprobacion ?? null
 
   const permiteRecuperatorio = !!evaluacion.permite_recuperatorio
   const esRecuperatorio = !!evaluacion.recuperatorio_de_evaluacion_id
@@ -157,19 +168,32 @@ export default async function NotasPage({ params, searchParams }: Params) {
 
   const esConcepto = evaluacion.tipo === 'concepto'
 
-  if (esRecuperatorio && !esConcepto && recuperatorio_de_id && notaAprobacion !== null) {
+  const hasConceptoAprobacion = esConcepto && conceptoAprobacion && escalaConceptual.length > 0
+  const shouldComputeEligibles = esRecuperatorio && recuperatorio_de_id &&
+    ((!esConcepto && notaAprobacion !== null) || hasConceptoAprobacion)
+
+  if (shouldComputeEligibles) {
     const { data: notasOriginales } = await supabase
       .from('notas')
       .select('alumno_id, dimension_id, valor_numerico, valor_literal')
-      .eq('evaluacion_id', recuperatorio_de_id)
+      .eq('evaluacion_id', recuperatorio_de_id!)
       .is('deleted_at', null)
 
     eligibles = new Map<string, Set<string>>()
 
     const hasDims = dimensiones.length > 0
 
+    function isFailed(n: { valor_numerico: number | null; valor_literal: string | null } | undefined, dimTipo?: string): boolean {
+      if (!n) return true
+      if (n.valor_literal === 'A') return true
+      const isConc = esConcepto || dimTipo === 'conceptual'
+      if (isConc && conceptoAprobacion && escalaConceptual.length > 0) {
+        return n.valor_literal != null && isAprobadoConceptual(n.valor_literal, escalaConceptual, conceptoAprobacion) === false
+      }
+      return notaAprobacion !== null && n.valor_numerico !== null && n.valor_numerico < notaAprobacion
+    }
+
     if (hasDims) {
-      // Per (alumno, dim): eligible if nota < aprobacion OR ausente OR sin nota
       const notasMap = new Map<string, { valor_numerico: number | null; valor_literal: string | null }>()
       for (const n of notasOriginales ?? []) {
         notasMap.set(`${n.alumno_id}:${n.dimension_id ?? '__none__'}`, {
@@ -177,29 +201,22 @@ export default async function NotasPage({ params, searchParams }: Params) {
           valor_literal: n.valor_literal,
         })
       }
-
       for (const alumno of alumnos ?? []) {
         const dimsFailed = new Set<string>()
         for (const dim of dimensiones) {
           const nota = notasMap.get(`${alumno.id}:${dim.id}`)
-          const fallo = !nota || nota.valor_literal === 'A' ||
-            (nota.valor_numerico !== null && nota.valor_numerico < notaAprobacion)
-          if (fallo) dimsFailed.add(dim.id)
+          if (isFailed(nota, dim.tipo)) dimsFailed.add(dim.id)
         }
         if (dimsFailed.size > 0) eligibles.set(alumno.id, dimsFailed)
       }
     } else {
-      // No dimensions: eligible if nota < aprobacion OR ausente OR sin nota
       const notasMap = new Map<string, { valor_numerico: number | null; valor_literal: string | null }>()
       for (const n of notasOriginales ?? []) {
         notasMap.set(n.alumno_id, { valor_numerico: n.valor_numerico, valor_literal: n.valor_literal })
       }
-
       for (const alumno of alumnos ?? []) {
         const nota = notasMap.get(alumno.id)
-        const fallo = !nota || nota.valor_literal === 'A' ||
-          (nota.valor_numerico !== null && nota.valor_numerico < notaAprobacion)
-        if (fallo) eligibles.set(alumno.id, new Set(['__none__']))
+        if (isFailed(nota)) eligibles.set(alumno.id, new Set(['__none__']))
       }
     }
   }
@@ -266,6 +283,8 @@ export default async function NotasPage({ params, searchParams }: Params) {
         escalaMin={escala?.min_valor ?? null}
         escalaMax={escala?.max_valor ?? null}
         isCerrado={isCerrado}
+        escalaConceptual={escalaConceptual}
+        conceptoAprobacion={conceptoAprobacion}
       />
     </div>
   )
