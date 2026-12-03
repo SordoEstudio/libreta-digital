@@ -47,7 +47,7 @@ export default function NuevaTemplateSheet({ instId, periodos }: Props) {
       body: JSON.stringify({
         nombre,
         tipo,
-        periodo_id: periodoId === '__anual__' ? null : periodoId || undefined,
+        periodo_id: periodoId || undefined,
         permite_recuperatorio: permiteRecuperatorio,
         ...(fecha ? { fecha } : {}),
       }),
@@ -119,13 +119,10 @@ export default function NuevaTemplateSheet({ instId, periodos }: Props) {
               <Select value={periodoId} onValueChange={v => setPeriodoId(v ?? '')}>
                 <SelectTrigger id="tpl-periodo">
                   <SelectValue placeholder="Seleccionar período...">
-                    {periodoId === '__anual__'
-                      ? 'Sin período — evaluación anual'
-                      : periodoId ? activePeriodos.find(p => p.id === periodoId)?.nombre : undefined}
+                    {periodoId ? activePeriodos.find(p => p.id === periodoId)?.nombre : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__anual__">Sin período — evaluación anual</SelectItem>
                   {activePeriodos.length === 0 ? (
                     <div className="px-3 py-2 text-sm text-muted-foreground">Sin períodos activos</div>
                   ) : (

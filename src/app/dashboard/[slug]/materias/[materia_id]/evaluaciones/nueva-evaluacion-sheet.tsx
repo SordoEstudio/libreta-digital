@@ -52,7 +52,7 @@ export default function NuevaEvaluacionSheet({ materiaId, periodos, dimensiones,
     const res = await fetch(`/api/v1/materias/${materiaId}/evaluaciones`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre, tipo, periodo_id: periodoId === '__anual__' ? null : periodoId || undefined, permite_recuperatorio: permiteRecuperatorio, ...(fecha ? { fecha } : {}), ...(dimensionIds.length > 0 ? { dimension_ids: dimensionIds } : {}) }),
+      body: JSON.stringify({ nombre, tipo, periodo_id: periodoId || undefined, permite_recuperatorio: permiteRecuperatorio, ...(fecha ? { fecha } : {}), ...(dimensionIds.length > 0 ? { dimension_ids: dimensionIds } : {}) }),
     })
 
     const json = await res.json()
@@ -119,13 +119,10 @@ export default function NuevaEvaluacionSheet({ materiaId, periodos, dimensiones,
               <Select value={periodoId} onValueChange={v => setPeriodoId(v ?? '')}>
                 <SelectTrigger id="ev-periodo">
                   <SelectValue placeholder="Seleccionar período...">
-                    {periodoId === '__anual__'
-                      ? 'Período Anual'
-                      : periodoId ? periodos.find(p => p.id === periodoId)?.nombre : undefined}
+                    {periodoId ? periodos.find(p => p.id === periodoId)?.nombre : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__anual__">Período Anual</SelectItem>
                   {periodos.map(p => (
                     <SelectItem key={p.id} value={p.id} disabled={!!p.cerrado_at}>
                       {p.nombre}{p.cerrado_at ? ' (cerrado)' : ''}

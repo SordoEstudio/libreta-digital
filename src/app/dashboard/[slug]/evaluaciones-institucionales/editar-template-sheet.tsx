@@ -47,7 +47,7 @@ export default function EditarTemplateSheet({ template, instancias, periodos }: 
 
   const [nombre, setNombre] = useState(template.nombre)
   const [tipo, setTipo] = useState(template.tipo)
-  const [periodoId, setPeriodoId] = useState(template.periodo_id ?? '__anual__')
+  const [periodoId, setPeriodoId] = useState(template.periodo_id ?? '')
   const [fecha, setFecha] = useState(template.fecha ?? '')
   const [permiteRecuperatorio, setPermiteRecuperatorio] = useState(template.permite_recuperatorio)
   const [sync, setSync] = useState(true)
@@ -57,7 +57,7 @@ export default function EditarTemplateSheet({ template, instancias, periodos }: 
     if (v) {
       setNombre(template.nombre)
       setTipo(template.tipo)
-      setPeriodoId(template.periodo_id ?? '__anual__')
+      setPeriodoId(template.periodo_id ?? '')
       setFecha(template.fecha ?? '')
       setPermiteRecuperatorio(template.permite_recuperatorio)
       setSync(true)
@@ -74,7 +74,7 @@ export default function EditarTemplateSheet({ template, instancias, periodos }: 
       body: JSON.stringify({
         nombre,
         tipo,
-        periodo_id: periodoId === '__anual__' ? null : periodoId,
+        periodo_id: periodoId || null,
         fecha: fecha || null,
         permite_recuperatorio: permiteRecuperatorio,
         sync,
@@ -163,13 +163,10 @@ export default function EditarTemplateSheet({ template, instancias, periodos }: 
               <Select value={periodoId} onValueChange={v => setPeriodoId(v ?? periodoId)}>
                 <SelectTrigger id="tpl-periodo">
                   <SelectValue>
-                    {periodoId === '__anual__'
-                      ? 'Sin período — evaluación anual'
-                      : periodos.find(p => p.id === periodoId)?.nombre}
+                    {periodos.find(p => p.id === periodoId)?.nombre}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__anual__">Sin período — evaluación anual</SelectItem>
                   {periodos.map(p => (
                     <SelectItem key={p.id} value={p.id}>{p.nombre}</SelectItem>
                   ))}

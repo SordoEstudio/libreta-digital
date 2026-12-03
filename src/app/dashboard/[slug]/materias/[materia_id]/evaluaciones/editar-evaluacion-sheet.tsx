@@ -54,7 +54,7 @@ export default function EditarEvaluacionSheet({ evaluacion, periodos, dimensione
 
   const [nombre, setNombre] = useState(evaluacion.nombre)
   const [tipo, setTipo] = useState(evaluacion.tipo)
-  const [periodoId, setPeriodoId] = useState(evaluacion.periodo_id ?? '__anual__')
+  const [periodoId, setPeriodoId] = useState(evaluacion.periodo_id ?? '')
   const [fecha, setFecha] = useState(evaluacion.fecha ?? '')
   const [permiteRecuperatorio, setPermiteRecuperatorio] = useState(evaluacion.permite_recuperatorio)
   const [dimensionIds, setDimensionIds] = useState<string[]>(evaluacion.dimension_ids)
@@ -68,7 +68,7 @@ export default function EditarEvaluacionSheet({ evaluacion, periodos, dimensione
     if (v) {
       setNombre(evaluacion.nombre)
       setTipo(evaluacion.tipo)
-      setPeriodoId(evaluacion.periodo_id ?? '__anual__')
+      setPeriodoId(evaluacion.periodo_id ?? '')
       setFecha(evaluacion.fecha ?? '')
       setPermiteRecuperatorio(evaluacion.permite_recuperatorio)
       setDimensionIds(evaluacion.dimension_ids)
@@ -85,7 +85,7 @@ export default function EditarEvaluacionSheet({ evaluacion, periodos, dimensione
       body: JSON.stringify({
         nombre,
         tipo,
-        periodo_id: periodoId === '__anual__' ? null : periodoId,
+        periodo_id: periodoId || null,
         fecha: fecha || null,
         permite_recuperatorio: permiteRecuperatorio,
         dimension_ids: dimensionIds,
@@ -181,13 +181,10 @@ export default function EditarEvaluacionSheet({ evaluacion, periodos, dimensione
               <Select value={periodoId} onValueChange={v => setPeriodoId(v ?? periodoId)}>
                 <SelectTrigger id="ev-periodo">
                   <SelectValue>
-                    {periodoId === '__anual__'
-                      ? 'Período Anual'
-                      : periodos.find(p => p.id === periodoId)?.nombre}
+                    {periodos.find(p => p.id === periodoId)?.nombre}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__anual__">Período Anual</SelectItem>
                   {periodos.map(p => (
                     <SelectItem key={p.id} value={p.id} disabled={!!p.cerrado_at}>
                       {p.nombre}{p.cerrado_at ? ' (cerrado)' : ''}
