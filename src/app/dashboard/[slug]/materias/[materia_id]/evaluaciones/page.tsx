@@ -30,6 +30,7 @@ export default async function EvaluacionesPage({ params }: Params) {
   const terminoRecuperatorio = inst?.termino_recuperatorio ?? 'Recuperatorio'
   const TIPO_LABELS: Record<string, string> = {
     parcial: 'Parcial',
+    nota_periodo: 'Nota de período',
     final: 'Final',
     recuperatorio: terminoRecuperatorio,
     tp: 'Trabajo práctico',

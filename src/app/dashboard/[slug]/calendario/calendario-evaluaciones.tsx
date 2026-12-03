@@ -28,6 +28,7 @@ export default function CalendarioEvaluaciones({ evaluaciones }: Props) {
   const { terminoRecuperatorio } = useInstitucionConfig()
   const TIPO_LABELS: Record<string, string> = {
     parcial: 'Parcial',
+    nota_periodo: 'Nota de período',
     final: 'Final',
     recuperatorio: terminoRecuperatorio,
     tp: 'TP',

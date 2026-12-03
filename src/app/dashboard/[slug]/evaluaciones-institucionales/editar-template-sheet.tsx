@@ -33,6 +33,7 @@ export default function EditarTemplateSheet({ template, instancias, periodos }: 
   const { terminoRecuperatorio } = useInstitucionConfig()
   const TIPOS = [
     { value: 'parcial', label: 'Parcial' },
+    { value: 'nota_periodo', label: 'Nota de período' },
     { value: 'final', label: 'Final' },
     { value: 'recuperatorio', label: terminoRecuperatorio },
     { value: 'tp', label: 'Trabajo práctico' },
