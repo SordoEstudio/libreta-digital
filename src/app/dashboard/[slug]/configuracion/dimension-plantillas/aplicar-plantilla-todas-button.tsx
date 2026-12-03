@@ -49,7 +49,7 @@ export default function AplicarPlantillaTodas({ plantillaId, plantillaNombre }: 
         {loading
           ? <Loader2 data-icon="inline-start" className="animate-spin" />
           : <Layers data-icon="inline-start" />}
-        Aplicar a todas las materias
+        Reemplazar todas
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

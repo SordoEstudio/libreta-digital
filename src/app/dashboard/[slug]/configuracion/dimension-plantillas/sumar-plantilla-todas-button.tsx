@@ -49,7 +49,7 @@ export default function SumarPlantillaTodas({ plantillaId, plantillaNombre }: Pr
         {loading
           ? <Loader2 data-icon="inline-start" className="animate-spin" />
           : <PlusCircle data-icon="inline-start" />}
-        Sumar a todas las materias
+        Sumar a todas
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

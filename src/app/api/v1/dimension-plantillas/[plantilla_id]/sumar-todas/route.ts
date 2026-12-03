@@ -29,7 +29,8 @@ export async function POST(_req: Request, { params }: Params) {
 
   let total = 0
   for (const curso of cursos ?? []) {
-    const { data: count, error } = await supabase.rpc('sumar_plantilla_a_curso', {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: count, error } = await (supabase as any).rpc('sumar_plantilla_a_curso', {
       p_curso_id: curso.id,
       p_plantilla_id: plantilla_id,
       p_institucion_id: plantilla.institucion_id,
