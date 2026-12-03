@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           metadata: Json | null
           persona_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accion: string
           created_at?: string
@@ -72,6 +73,7 @@ export type Database = {
           id: string
           institucion_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           alumno_id: string
@@ -122,6 +124,7 @@ export type Database = {
           persona_id: string
           relacion: string | null
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           created_at?: string
@@ -177,6 +180,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           apellido?: string | null
@@ -226,7 +230,7 @@ export type Database = {
           },
         ]
       }
-      años_lectivos: {
+      aÃ±os_lectivos: {
         Row: {
           activo: boolean
           cerrado_at: string | null
@@ -240,6 +244,7 @@ export type Database = {
           publicado_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           cerrado_at?: string | null
@@ -268,7 +273,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "años_lectivos_institucion_id_fkey"
+            foreignKeyName: "aÃ±os_lectivos_institucion_id_fkey"
             columns: ["institucion_id"]
             isOneToOne: false
             referencedRelation: "instituciones"
@@ -290,6 +295,7 @@ export type Database = {
           total_clases: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           created_at?: string
@@ -357,6 +363,7 @@ export type Database = {
           periodo_id: string
           persona_id: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           confirmado_por?: string | null
@@ -416,6 +423,7 @@ export type Database = {
           institucion_id: string
           persona_id: string
         }
+        ComputedFields: never
         Insert: {
           comunicado_id: string
           confirmed_at?: string | null
@@ -464,6 +472,7 @@ export type Database = {
           materia_id: string | null
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           autor_id: string
           contenido: string
@@ -536,6 +545,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string | null
           created_at?: string
@@ -594,7 +604,7 @@ export type Database = {
       }
       cursos: {
         Row: {
-          año_lectivo_id: string
+          aÃ±o_lectivo_id: string
           created_at: string
           deleted_at: string | null
           escala_id: string | null
@@ -605,8 +615,9 @@ export type Database = {
           turno: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          año_lectivo_id: string
+          aÃ±o_lectivo_id: string
           created_at?: string
           deleted_at?: string | null
           escala_id?: string | null
@@ -618,7 +629,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          año_lectivo_id?: string
+          aÃ±o_lectivo_id?: string
           created_at?: string
           deleted_at?: string | null
           escala_id?: string | null
@@ -631,10 +642,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "cursos_año_lectivo_id_fkey"
-            columns: ["año_lectivo_id"]
+            foreignKeyName: "cursos_aÃ±o_lectivo_id_fkey"
+            columns: ["aÃ±o_lectivo_id"]
             isOneToOne: false
-            referencedRelation: "años_lectivos"
+            referencedRelation: "aÃ±os_lectivos"
             referencedColumns: ["id"]
           },
           {
@@ -661,6 +672,7 @@ export type Database = {
           peso: number | null
           plantilla_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           nombre: string
@@ -694,6 +706,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -720,6 +733,42 @@ export type Database = {
           },
         ]
       }
+      escala_conceptual_valores: {
+        Row: {
+          codigo: string
+          created_at: string
+          escala_id: string
+          id: string
+          label: string
+          orden: number
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          created_at?: string
+          escala_id: string
+          id?: string
+          label: string
+          orden: number
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          escala_id?: string
+          id?: string
+          label?: string
+          orden?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escala_conceptual_valores_escala_id_fkey"
+            columns: ["escala_id"]
+            isOneToOne: false
+            referencedRelation: "escalas_conceptuales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       escala_valores: {
         Row: {
           codigo: string
@@ -729,6 +778,7 @@ export type Database = {
           id: string
           orden: number
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           created_at?: string
@@ -767,6 +817,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -799,11 +850,34 @@ export type Database = {
           },
         ]
       }
+      escalas_conceptuales: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          id: string
+          nombre: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          id?: string
+          nombre: string
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          id?: string
+          nombre?: string
+        }
+        Relationships: []
+      }
       evaluacion_dimensiones: {
         Row: {
           dimension_id: string
           evaluacion_id: string
         }
+        ComputedFields: never
         Insert: {
           dimension_id: string
           evaluacion_id: string
@@ -834,6 +908,7 @@ export type Database = {
           dimension_id: string
           evaluacion_ref_id: string
         }
+        ComputedFields: never
         Insert: {
           dimension_id: string
           evaluacion_ref_id: string
@@ -864,6 +939,7 @@ export type Database = {
           evaluacion_ref_id: string
           unidad_id: string
         }
+        ComputedFields: never
         Insert: {
           evaluacion_ref_id: string
           unidad_id: string
@@ -894,6 +970,7 @@ export type Database = {
           evaluacion_id: string
           unidad_id: string
         }
+        ComputedFields: never
         Insert: {
           evaluacion_id: string
           unidad_id: string
@@ -937,6 +1014,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -1022,6 +1100,7 @@ export type Database = {
           periodo_id: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -1085,6 +1164,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -1133,12 +1213,14 @@ export type Database = {
       instituciones: {
         Row: {
           activa: boolean
+          concepto_aprobacion: string | null
           created_at: string
           deleted_at: string | null
           direccion: string | null
           director_cargo: string | null
           director_nombre: string | null
           email: string | null
+          escala_conceptual_id: string | null
           id: string
           logo_cuadrado_url: string | null
           logo_rectangular_url: string | null
@@ -1152,14 +1234,17 @@ export type Database = {
           tipo: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
+          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           direccion?: string | null
           director_cargo?: string | null
           director_nombre?: string | null
           email?: string | null
+          escala_conceptual_id?: string | null
           id?: string
           logo_cuadrado_url?: string | null
           logo_rectangular_url?: string | null
@@ -1175,12 +1260,14 @@ export type Database = {
         }
         Update: {
           activa?: boolean
+          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           direccion?: string | null
           director_cargo?: string | null
           director_nombre?: string | null
           email?: string | null
+          escala_conceptual_id?: string | null
           id?: string
           logo_cuadrado_url?: string | null
           logo_rectangular_url?: string | null
@@ -1194,7 +1281,15 @@ export type Database = {
           tipo?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "instituciones_escala_conceptual_id_fkey"
+            columns: ["escala_conceptual_id"]
+            isOneToOne: false
+            referencedRelation: "escalas_conceptuales"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       materia_docentes: {
         Row: {
@@ -1203,6 +1298,7 @@ export type Database = {
           materia_id: string
           persona_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           institucion_id: string
@@ -1251,6 +1347,7 @@ export type Database = {
           institucion_id: string
           materia_id: string
         }
+        ComputedFields: never
         Insert: {
           aula?: string | null
           created_at?: string
@@ -1301,6 +1398,7 @@ export type Database = {
           institucion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           catalogo_id: string
           created_at?: string
@@ -1360,6 +1458,7 @@ export type Database = {
           institucion_id: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -1394,6 +1493,7 @@ export type Database = {
           peso: number | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1432,6 +1532,7 @@ export type Database = {
           rol: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -1483,6 +1584,7 @@ export type Database = {
           valor_literal: string | null
           valor_numerico: number | null
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           created_at?: string
@@ -1562,6 +1664,7 @@ export type Database = {
           valor_anterior: string | null
           valor_nuevo: string | null
         }
+        ComputedFields: never
         Insert: {
           accion?: string
           docente_id: string
@@ -1612,6 +1715,7 @@ export type Database = {
           valor_literal: string | null
           valor_numerico: number | null
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           created_at?: string
@@ -1680,6 +1784,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           contenido?: string | null
           created_at?: string
@@ -1731,6 +1836,7 @@ export type Database = {
           texto: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           autor_id?: string | null
@@ -1782,6 +1888,7 @@ export type Database = {
           periodo_id: string
           publicado_at: string | null
         }
+        ComputedFields: never
         Insert: {
           abierto_at?: string | null
           cerrado_at?: string | null
@@ -1818,7 +1925,7 @@ export type Database = {
       periodos: {
         Row: {
           activo: boolean
-          año_lectivo_id: string
+          aÃ±o_lectivo_id: string
           cerrado_at: string | null
           cerrado_por: string | null
           created_at: string
@@ -1833,9 +1940,10 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
-          año_lectivo_id: string
+          aÃ±o_lectivo_id: string
           cerrado_at?: string | null
           cerrado_por?: string | null
           created_at?: string
@@ -1852,7 +1960,7 @@ export type Database = {
         }
         Update: {
           activo?: boolean
-          año_lectivo_id?: string
+          aÃ±o_lectivo_id?: string
           cerrado_at?: string | null
           cerrado_por?: string | null
           created_at?: string
@@ -1869,10 +1977,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "periodos_año_lectivo_id_fkey"
-            columns: ["año_lectivo_id"]
+            foreignKeyName: "periodos_aÃ±o_lectivo_id_fkey"
+            columns: ["aÃ±o_lectivo_id"]
             isOneToOne: false
-            referencedRelation: "años_lectivos"
+            referencedRelation: "aÃ±os_lectivos"
             referencedColumns: ["id"]
           },
           {
@@ -1906,6 +2014,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apellido?: string | null
           auth_id?: string | null
@@ -1950,6 +2059,7 @@ export type Database = {
           orden: number
           publicado: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -2006,13 +2116,13 @@ export type Database = {
         }
         Returns: number
       }
-      get_persona_id: { Args: never; Returns: string }
+      get_persona_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_personas_login_status: {
         Args: { p_ids: string[] }
         Returns: {
+          auth_provider: string
           has_logged_in: boolean
           persona_id: string
-          auth_provider: string | null
         }[]
       }
       has_any_role: {
@@ -2023,7 +2133,15 @@ export type Database = {
         Args: { inst_id: string; required_rol: string }
         Returns: boolean
       }
-      is_superadmin: { Args: never; Returns: boolean }
+      is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      sumar_plantilla_a_curso: {
+        Args: {
+          p_curso_id: string
+          p_institucion_id: string
+          p_plantilla_id: string
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
@@ -2156,3 +2274,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

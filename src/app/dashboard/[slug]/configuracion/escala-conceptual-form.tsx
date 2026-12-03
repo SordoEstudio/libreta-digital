@@ -58,7 +58,7 @@ export default function EscalaConceptualForm({ instId, escalas, currentEscalaId,
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2 items-center">
-        <Select value={escalaId} onValueChange={v => { setEscalaId(v); setAprobacion('') }}>
+        <Select value={escalaId} onValueChange={v => { setEscalaId(v ?? ''); setAprobacion('') }}>
           <SelectTrigger className="w-52">
             <SelectValue placeholder="Sin escala conceptual" />
           </SelectTrigger>
@@ -71,7 +71,7 @@ export default function EscalaConceptualForm({ instId, escalas, currentEscalaId,
         </Select>
 
         {selectedEscala && (
-          <Select value={aprobacion} onValueChange={setAprobacion}>
+          <Select value={aprobacion} onValueChange={v => setAprobacion(v ?? '')}>
             <SelectTrigger className="w-52">
               <SelectValue placeholder="Mínimo para aprobar" />
             </SelectTrigger>
