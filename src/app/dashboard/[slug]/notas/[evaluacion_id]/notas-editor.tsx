@@ -12,7 +12,7 @@ import { Save, Loader2, Download, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import * as XLSX from 'xlsx'
-import { VALORES_CONCEPTUALES, isAprobadoConceptual, type EscalaConceptualValor } from '@/lib/conceptual'
+import { isAprobadoConceptual, type EscalaConceptualValor } from '@/lib/conceptual'
 import { useInstitucionConfig } from '@/lib/institucion-config'
 
 interface Alumno {
@@ -54,11 +54,8 @@ interface NotasEditorProps {
   // For recuperatorios: Map<alumno_id, Set<dim_id | '__none__'>> of eligible (failed) cells
   // null = not a recuperatorio, show all students
   eligibles?: Map<string, Set<string>> | null
-  escalaMin?: number | null
-  escalaMax?: number | null
   isCerrado?: boolean
   escalaConceptual?: EscalaConceptualValor[] | null
-  conceptoAprobacion?: string | null
 }
 
 type SortDir = 'asc' | 'desc'
@@ -78,11 +75,11 @@ export function NotasEditor({
   evaluacionId, evaluacionNombre, cursoNombre, materiaNombre, periodoNombre,
   alumnos, notasExistentes, dimensiones, slug,
   notaAprobacion, permiteRecuperatorio, recuperatorioId, esRecuperatorio, esConcepto,
-  eligibles, escalaMin, escalaMax, isCerrado,
-  escalaConceptual, conceptoAprobacion,
+  eligibles, isCerrado,
+  escalaConceptual,
 }: NotasEditorProps) {
   const escalaConc = escalaConceptual ?? []
-  const hasConceptoAprobacion = !!conceptoAprobacion && escalaConc.length > 0
+  const hasConceptoAprobacion = escalaConc.length > 0
   const { terminoRecuperatorio } = useInstitucionConfig()
   const hasDims = dimensiones.length > 0
 
@@ -237,15 +234,6 @@ export function NotasEditor({
       })
     }
 
-    // Client-side scale validation
-    if (escalaMin !== null && escalaMin !== undefined && escalaMax !== null && escalaMax !== undefined) {
-      const fueraDeEscala = notas.find(n => n.valor_numerico !== null && (n.valor_numerico < escalaMin! || n.valor_numerico > escalaMax!))
-      if (fueraDeEscala) {
-        toast.error(`Nota ${fueraDeEscala.valor_numerico} fuera de escala (${escalaMin}–${escalaMax})`)
-        return
-      }
-    }
-
     setSaving(true)
     try {
       const res = await fetch(`/api/v1/notas/bulk`, {
@@ -271,7 +259,7 @@ export function NotasEditor({
     if (valor.toUpperCase() === 'A') return true
     const isConc = esConcepto || dimTipo === 'conceptual'
     if (isConc && hasConceptoAprobacion) {
-      return isAprobadoConceptual(valor, escalaConc, conceptoAprobacion!) === false
+      return isAprobadoConceptual(valor, escalaConc) === false
     }
     if (notaAprobacion !== null) {
       const num = parseFloat(valor)
@@ -298,9 +286,6 @@ export function NotasEditor({
       toast.error(json.error?.message ?? 'Error al generar recuperatorio')
     }
   }
-
-  const inputMin = escalaMin !== null && escalaMin !== undefined ? escalaMin : 0
-  const inputMax = escalaMax !== null && escalaMax !== undefined ? escalaMax : 10
 
   return (
     <div className="flex flex-col gap-4">
@@ -349,7 +334,7 @@ export function NotasEditor({
                     let inputStatusClass = ''
                     if (dimEligible && dimVal && !isAusenteDim) {
                       if (dim.tipo === 'conceptual' && hasConceptoAprobacion) {
-                        const ap = isAprobadoConceptual(dimVal, escalaConc, conceptoAprobacion!)
+                        const ap = isAprobadoConceptual(dimVal, escalaConc)
                         if (ap !== null) inputStatusClass = ap ? GREEN : RED
                       } else if (notaAprobacion != null) {
                         const cellVal = parseFloat(dimVal)
@@ -371,7 +356,7 @@ export function NotasEditor({
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="A">Ausente</SelectItem>
-                              {VALORES_CONCEPTUALES.map(v => (
+                              {escalaConc.map(v => (
                                 <SelectItem key={v.codigo} value={v.codigo}>{v.label}</SelectItem>
                               ))}
                             </SelectContent>
@@ -400,14 +385,14 @@ export function NotasEditor({
                         let sc = ''
                         if (sv && !isAusente) {
                           if (esConcepto && hasConceptoAprobacion) {
-                            const ap = isAprobadoConceptual(sv, escalaConc, conceptoAprobacion!)
+                            const ap = isAprobadoConceptual(sv, escalaConc)
                             if (ap !== null) sc = ap ? GREEN : RED
                           } else if (notaAprobacion !== null) {
                             const sn = parseFloat(sv)
                             if (Number.isFinite(sn)) sc = sn >= notaAprobacion ? GREEN : RED
                           }
                         }
-                        const valoresConceptuales = escalaConc.length > 0 ? escalaConc : [...VALORES_CONCEPTUALES]
+                        const valoresConceptuales = escalaConc
                         if (esConcepto) {
                           return (
                             <Select
@@ -456,7 +441,7 @@ export function NotasEditor({
                           if (!v || v.toUpperCase() === 'A') return <span className="text-muted-foreground">—</span>
                           let aprobado: boolean
                           if (esConcepto && hasConceptoAprobacion) {
-                            const result = isAprobadoConceptual(v, escalaConc, conceptoAprobacion!)
+                            const result = isAprobadoConceptual(v, escalaConc)
                             if (result === null) return <span className="text-muted-foreground">—</span>
                             aprobado = result
                           } else {

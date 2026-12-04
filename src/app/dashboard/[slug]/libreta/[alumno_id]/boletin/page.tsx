@@ -8,7 +8,7 @@ import { ArrowLeft } from 'lucide-react'
 import PrintButton from './print-button'
 import ObservacionEditor from './observacion-editor'
 import FirmasSection from './firmas-section'
-import { labelConceptual, labelFromScale, type EscalaConceptualValor } from '@/lib/conceptual'
+import { labelFromScale, type EscalaConceptualValor } from '@/lib/conceptual'
 import { isPublicadoParaCurso, PeriodoCierreOverride } from '@/lib/cierre-periodo'
 
 type Params = { params: Promise<{ slug: string; alumno_id: string }> }
@@ -185,8 +185,8 @@ export default async function BoletinPage({ params }: Params) {
   const effectiveEscalaId = cursoEscalaId ?? inst.escala_conceptual_id ?? null
   const { data: escalaConceptualValoresRaw } = effectiveEscalaId
     ? await supabase
-        .from('escala_conceptual_valores')
-        .select('codigo, label, orden')
+        .from('escala_valores')
+        .select('codigo, label, orden, aprobado')
         .eq('escala_id', effectiveEscalaId)
         .order('orden')
     : { data: [] as EscalaConceptualValor[] }
@@ -329,9 +329,7 @@ export default async function BoletinPage({ params }: Params) {
     if (nota.valor_numerico !== null) return nota.valor_numerico.toString()
     const dim = nota.materias_dimensiones as Dimension | null
     if (nota.valor_literal && (dim?.tipo === 'conceptual' || nota._ev.tipo === 'concepto')) {
-      return escalaConceptualValores.length > 0
-        ? labelFromScale(nota.valor_literal, escalaConceptualValores)
-        : labelConceptual(nota.valor_literal)
+      return labelFromScale(nota.valor_literal, escalaConceptualValores)
     }
     return nota.valor_literal ?? '—'
   }

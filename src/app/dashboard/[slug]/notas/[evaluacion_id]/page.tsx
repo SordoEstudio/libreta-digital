@@ -80,17 +80,16 @@ export default async function NotasPage({ params, searchParams }: Params) {
 
   const { data: instData } = await supabase
     .from('instituciones')
-    .select('nota_aprobacion, escala_conceptual_id, concepto_aprobacion')
+    .select('nota_aprobacion, escala_conceptual_id')
     .eq('id', inst.id)
     .single()
 
   const effectiveEscalaId = cursoData?.escala_conceptual_id ?? instData?.escala_conceptual_id ?? null
-  const conceptoAprobacion = cursoData?.concepto_aprobacion ?? instData?.concepto_aprobacion ?? null
 
   const { data: escalaValoresRaw } = effectiveEscalaId
     ? await supabase
-        .from('escala_conceptual_valores')
-        .select('codigo, label, orden')
+        .from('escala_valores')
+        .select('codigo, label, orden, aprobado')
         .eq('escala_id', effectiveEscalaId)
         .order('orden')
     : { data: [] as EscalaConceptualValor[] }
@@ -153,13 +152,6 @@ export default async function NotasPage({ params, searchParams }: Params) {
     : { data: null }
   const isCerrado = isCerradoParaCurso(evalPeriodo?.cerrado_at ?? null, (cierreOv ?? null) as PeriodoCierreOverride)
 
-  const { data: escala } = await supabase
-    .from('escalas')
-    .select('min_valor, max_valor')
-    .eq('institucion_id', inst.id)
-    .eq('activa', true)
-    .maybeSingle()
-
   // For recuperatorios: compute which (alumno, dim) pairs are eligible (failed original)
   // eligibles: Map<alumno_id, Set<dim_id | '__none__'>>
   //   '__none__' = no-dimension evaluacion
@@ -170,7 +162,7 @@ export default async function NotasPage({ params, searchParams }: Params) {
 
   const esConcepto = evaluacion.tipo === 'concepto'
 
-  const hasConceptoAprobacion = esConcepto && conceptoAprobacion && escalaConceptual.length > 0
+  const hasConceptoAprobacion = esConcepto && escalaConceptual.length > 0
   const shouldComputeEligibles = esRecuperatorio && recuperatorio_de_id &&
     ((!esConcepto && notaAprobacion !== null) || hasConceptoAprobacion)
 
@@ -189,8 +181,8 @@ export default async function NotasPage({ params, searchParams }: Params) {
       if (!n) return true
       if (n.valor_literal === 'A') return true
       const isConc = esConcepto || dimTipo === 'conceptual'
-      if (isConc && conceptoAprobacion && escalaConceptual.length > 0) {
-        return n.valor_literal != null && isAprobadoConceptual(n.valor_literal, escalaConceptual, conceptoAprobacion) === false
+      if (isConc && escalaConceptual.length > 0) {
+        return n.valor_literal != null && isAprobadoConceptual(n.valor_literal, escalaConceptual) === false
       }
       return notaAprobacion !== null && n.valor_numerico !== null && n.valor_numerico < notaAprobacion
     }
@@ -282,11 +274,8 @@ export default async function NotasPage({ params, searchParams }: Params) {
         esRecuperatorio={esRecuperatorio}
         esConcepto={esConcepto}
         eligibles={eligibles}
-        escalaMin={escala?.min_valor ?? null}
-        escalaMax={escala?.max_valor ?? null}
         isCerrado={isCerrado}
         escalaConceptual={escalaConceptual}
-        conceptoAprobacion={conceptoAprobacion}
       />
     </div>
   )
