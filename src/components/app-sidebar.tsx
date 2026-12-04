@@ -97,6 +97,15 @@ export function AppSidebar({ session }: AppSidebarProps) {
                     Instituciones
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    render={<Link href="/dashboard/escalas" />}
+                    isActive={pathname.startsWith('/dashboard/escalas')}
+                  >
+                    <Layers />
+                    Escalas
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
