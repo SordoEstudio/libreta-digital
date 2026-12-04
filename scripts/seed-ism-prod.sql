@@ -1,15 +1,8 @@
 -- =============================================================
 -- Seed producción: International School Meridian (ISM)
 -- Reemplaza Instituto San Martín (u otra institución demo previa)
+-- Emails: admin@ism.com | responsable@ism.com | docente@ism.com | alumno@ism.com
 -- =============================================================
--- INSTRUCCIONES:
---   1. Ajustar las variables \set debajo con los emails reales de los usuarios @ism.com
---   2. Ejecutar en Supabase SQL Editor (con permisos de service_role / superadmin)
--- =============================================================
-
-\set ADMIN_EMAIL    'admin@ism.com'
-\set DOCENTE1_EMAIL 'laura@ism.com'
-\set DOCENTE2_EMAIL 'martin@ism.com'
 
 -- =============================================================
 -- 1. Eliminar institución demo anterior (cascade borra todo lo relacionado)
@@ -24,12 +17,14 @@ INSERT INTO instituciones (id, nombre, tipo, slug)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000010', 'International School Meridian', 'academia', 'ism');
 
 -- =============================================================
--- 3. Personas docentes (ON CONFLICT skip si ya existen)
+-- 3. Personas (ON CONFLICT skip si ya existen)
 -- =============================================================
 INSERT INTO personas (nombre, apellido, email)
 VALUES
-  ('Laura',  'Fernández',  :'DOCENTE1_EMAIL'),
-  ('Martín', 'Gutiérrez', :'DOCENTE2_EMAIL')
+  ('Admin',   'ISM',        'admin@ism.com'),
+  ('Laura',   'Fernández',  'responsable@ism.com'),
+  ('Martín',  'Gutiérrez',  'docente@ism.com'),
+  ('Carmen',  'García',     'alumno@ism.com')
 ON CONFLICT (email) DO NOTHING;
 
 -- =============================================================
@@ -41,7 +36,7 @@ INSERT INTO memberships (persona_id, institucion_id, rol, activo)
 SELECT p.id, i.id, 'admin', true
 FROM personas p
 CROSS JOIN instituciones i
-WHERE p.email = :'ADMIN_EMAIL'
+WHERE p.email = 'admin@ism.com'
   AND i.slug = 'ism'
 ON CONFLICT DO NOTHING;
 
@@ -50,7 +45,16 @@ INSERT INTO memberships (persona_id, institucion_id, rol, activo)
 SELECT p.id, i.id, 'docente', true
 FROM personas p
 CROSS JOIN instituciones i
-WHERE p.email IN (:'DOCENTE1_EMAIL', :'DOCENTE2_EMAIL')
+WHERE p.email IN ('responsable@ism.com', 'docente@ism.com')
+  AND i.slug = 'ism'
+ON CONFLICT DO NOTHING;
+
+-- Responsable de alumno
+INSERT INTO memberships (persona_id, institucion_id, rol, activo)
+SELECT p.id, i.id, 'responsable', true
+FROM personas p
+CROSS JOIN instituciones i
+WHERE p.email = 'alumno@ism.com'
   AND i.slug = 'ism'
 ON CONFLICT DO NOTHING;
 
@@ -67,18 +71,31 @@ FROM instituciones i
 WHERE i.slug = 'ism';
 
 -- =============================================================
--- 6. Escala
+-- 6. Escala (unified model: discrete values with aprobado boolean)
 -- =============================================================
-INSERT INTO escalas (id, institucion_id, nombre, tipo, min_valor, max_valor)
-SELECT
-  'aaaaaaaa-0000-0000-0000-000000000030',
-  i.id,
-  'Numérica 1-10',
-  'numerica',
-  1,
-  10
+INSERT INTO escalas (id, institucion_id, nombre)
+SELECT 'aaaaaaaa-0000-0000-0000-000000000030', i.id, 'Numérica 1-10'
 FROM instituciones i
 WHERE i.slug = 'ism';
+
+INSERT INTO escala_valores (escala_id, codigo, label, orden, aprobado)
+SELECT e.id, v.codigo, v.label, v.orden, v.aprobado
+FROM escalas e,
+  (VALUES
+    ('10','10',1,true),('9','9',2,true),('8','8',3,true),
+    ('7','7',4,true),('6','6',5,true),
+    ('5','5',6,false),('4','4',7,false),('3','3',8,false),
+    ('2','2',9,false),('1','1',10,false)
+  ) AS v(codigo,label,orden,aprobado)
+WHERE e.id = 'aaaaaaaa-0000-0000-0000-000000000030'::uuid;
+
+-- Assign global templates to ISM
+INSERT INTO institucion_escalas (institucion_id, escala_id)
+SELECT i.id, e.id
+FROM instituciones i
+CROSS JOIN escalas e
+WHERE i.slug = 'ism' AND e.institucion_id IS NULL
+ON CONFLICT DO NOTHING;
 
 -- =============================================================
 -- 7. Períodos (1er cerrado, 2do activo)
@@ -153,24 +170,24 @@ WHERE i.slug = 'ism'
 -- 10. Materia_docentes
 -- =============================================================
 
--- Laura → A1, A2, B1
+-- Laura (responsable@ism.com) → A1, A2, B1
 INSERT INTO materia_docentes (materia_id, persona_id, institucion_id)
 SELECT m.id, p.id, i.id
 FROM materias m
 JOIN cursos c ON c.id = m.curso_id
 JOIN instituciones i ON i.id = m.institucion_id
-JOIN personas p ON p.email = :'DOCENTE1_EMAIL'
+JOIN personas p ON p.email = 'responsable@ism.com'
 WHERE i.slug = 'ism'
   AND c.nivel IN ('A1', 'A2', 'B1')
 ON CONFLICT DO NOTHING;
 
--- Martín → B2, C1, C2
+-- Martín (docente@ism.com) → B2, C1, C2
 INSERT INTO materia_docentes (materia_id, persona_id, institucion_id)
 SELECT m.id, p.id, i.id
 FROM materias m
 JOIN cursos c ON c.id = m.curso_id
 JOIN instituciones i ON i.id = m.institucion_id
-JOIN personas p ON p.email = :'DOCENTE2_EMAIL'
+JOIN personas p ON p.email = 'docente@ism.com'
 WHERE i.slug = 'ism'
   AND c.nivel IN ('B2', 'C1', 'C2')
 ON CONFLICT DO NOTHING;
@@ -232,6 +249,18 @@ FROM instituciones i,
 WHERE i.slug = 'ism';
 
 -- =============================================================
+-- 12b. Vincular alumno@ism.com (Carmen García) como responsable
+--      de Valentina García (A1 Beginner)
+-- =============================================================
+INSERT INTO alumno_responsables (alumno_id, persona_id)
+SELECT
+  'aaaaaaaa-0000-0000-0000-000000000100'::uuid,
+  p.id
+FROM personas p
+WHERE p.email = 'alumno@ism.com'
+ON CONFLICT DO NOTHING;
+
+-- =============================================================
 -- 13. Evaluaciones (2 por materia por período = 24 evaluaciones)
 -- =============================================================
 INSERT INTO evaluaciones (id, institucion_id, materia_id, periodo_id, nombre, tipo, peso, orden)
@@ -273,8 +302,8 @@ JOIN materias m       ON m.curso_id = c.id AND m.institucion_id = i.id
 JOIN alumnos a        ON a.curso_id = c.id AND a.institucion_id = i.id AND a.deleted_at IS NULL
 JOIN evaluaciones ev  ON ev.materia_id = m.id AND ev.periodo_id = p.id AND ev.deleted_at IS NULL
 JOIN personas d       ON (
-  (d.email = :'DOCENTE1_EMAIL' AND c.nivel IN ('A1','A2','B1')) OR
-  (d.email = :'DOCENTE2_EMAIL' AND c.nivel IN ('B2','C1','C2'))
+  (d.email = 'responsable@ism.com' AND c.nivel IN ('A1','A2','B1')) OR
+  (d.email = 'docente@ism.com'     AND c.nivel IN ('B2','C1','C2'))
 )
 WHERE i.slug = 'ism'
 ON CONFLICT (alumno_id, evaluacion_id) DO NOTHING;
@@ -306,8 +335,8 @@ JOIN (
 JOIN evaluaciones ev  ON ev.materia_id = m.id AND ev.periodo_id = p.id
                       AND ev.nombre = 'Evaluación 1' AND ev.deleted_at IS NULL
 JOIN personas d       ON (
-  (d.email = :'DOCENTE1_EMAIL' AND c.nivel IN ('A1','A2','B1')) OR
-  (d.email = :'DOCENTE2_EMAIL' AND c.nivel IN ('B2','C1','C2'))
+  (d.email = 'responsable@ism.com' AND c.nivel IN ('A1','A2','B1')) OR
+  (d.email = 'docente@ism.com'     AND c.nivel IN ('B2','C1','C2'))
 )
 WHERE i.slug = 'ism'
 ON CONFLICT (alumno_id, evaluacion_id) DO NOTHING;
@@ -323,7 +352,7 @@ SELECT
   'Les damos la bienvenida al segundo cuatrimestre 2026. Recordamos que las evaluaciones comenzarán la tercera semana de julio. Cualquier consulta, comunicarse con la coordinación académica.',
   c.id
 FROM instituciones i
-JOIN personas admin_p ON admin_p.email = :'ADMIN_EMAIL'
+JOIN personas admin_p ON admin_p.email = 'admin@ism.com'
 JOIN cursos c ON c.institucion_id = i.id AND c.nivel = 'B1'
 WHERE i.slug = 'ism';
 
@@ -335,7 +364,7 @@ SELECT
   'El próximo martes realizaremos la evaluación oral de Speaking correspondiente al 2do Cuatrimestre. La evaluación será individual y durará aproximadamente 10 minutos por alumno. Por favor, preparar el tema "Daily Routines and Future Plans".',
   c.id
 FROM instituciones i
-JOIN personas d ON d.email = :'DOCENTE2_EMAIL'
+JOIN personas d ON d.email = 'docente@ism.com'
 JOIN cursos c ON c.institucion_id = i.id AND c.nivel = 'C1'
 WHERE i.slug = 'ism';
 
@@ -344,16 +373,16 @@ WHERE i.slug = 'ism';
 -- =============================================================
 SELECT
   i.nombre AS institucion,
-  COUNT(DISTINCT c.id) AS cursos,
-  COUNT(DISTINCT a.id) AS alumnos,
-  COUNT(DISTINCT n.id) AS notas,
+  COUNT(DISTINCT c.id)   AS cursos,
+  COUNT(DISTINCT a.id)   AS alumnos,
+  COUNT(DISTINCT n.id)   AS notas,
   COUNT(DISTINCT com.id) AS comunicados
 FROM instituciones i
-LEFT JOIN cursos c ON c.institucion_id = i.id AND c.deleted_at IS NULL
-LEFT JOIN alumnos a ON a.institucion_id = i.id AND a.deleted_at IS NULL
+LEFT JOIN cursos c   ON c.institucion_id = i.id AND c.deleted_at IS NULL
+LEFT JOIN alumnos a  ON a.institucion_id = i.id AND a.deleted_at IS NULL
 LEFT JOIN materias m ON m.institucion_id = i.id AND m.deleted_at IS NULL
 LEFT JOIN evaluaciones ev ON ev.institucion_id = i.id AND ev.deleted_at IS NULL
-LEFT JOIN notas n ON n.institucion_id = i.id AND n.deleted_at IS NULL
+LEFT JOIN notas n    ON n.institucion_id = i.id AND n.deleted_at IS NULL
 LEFT JOIN comunicados com ON com.institucion_id = i.id AND com.deleted_at IS NULL
 WHERE i.slug = 'ism'
 GROUP BY i.nombre;
