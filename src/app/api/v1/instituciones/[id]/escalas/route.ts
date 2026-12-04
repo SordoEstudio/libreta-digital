@@ -4,25 +4,17 @@ import { createClient } from '@/lib/supabase/server'
 import { getSession, isSuperadmin, hasRole, hasAnyRole } from '@/lib/auth'
 import { ok, created, Err } from '@/lib/api'
 
-const EscalaValorSchema = z.object({
+const ValorSchema = z.object({
   codigo: z.string().min(1),
-  descripcion: z.string().optional(),
+  label: z.string().min(1),
   orden: z.number().int(),
+  aprobado: z.boolean(),
 })
 
-const CreateSchema = z.discriminatedUnion('tipo', [
-  z.object({
-    tipo: z.literal('numerica'),
-    nombre: z.string().min(1),
-    min_valor: z.number(),
-    max_valor: z.number(),
-  }),
-  z.object({
-    tipo: z.literal('literal'),
-    nombre: z.string().min(1),
-    valores: z.array(EscalaValorSchema).min(1),
-  }),
-])
+const CreateSchema = z.object({
+  nombre: z.string().min(1),
+  valores: z.array(ValorSchema).min(1),
+})
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -34,21 +26,45 @@ export async function GET(_req: NextRequest, { params }: Params) {
     return Err.forbidden()
 
   const supabase = await createClient()
-  const { data, error } = await supabase
+
+  // Own institution scales
+  const { data: own, error: ownError } = await supabase
     .from('escalas')
-    .select('id, nombre, tipo, min_valor, max_valor, activa, escala_valores(codigo, descripcion, orden)')
+    .select('id, nombre, activa, escala_valores(id, codigo, label, orden, aprobado)')
     .eq('institucion_id', institucion_id)
     .eq('activa', true)
     .order('nombre')
 
-  if (error) return Err.server(error.message)
+  if (ownError) return Err.server(ownError.message)
 
-  const formatted = data.map(e => ({
-    ...e,
+  // Global templates assigned to this institution
+  const { data: assigned, error: assignedError } = await supabase
+    .from('institucion_escalas')
+    .select('escalas(id, nombre, activa, escala_valores(id, codigo, label, orden, aprobado))')
+    .eq('institucion_id', institucion_id)
+
+  if (assignedError) return Err.server(assignedError.message)
+
+  const ownFormatted = (own ?? []).map(e => ({
+    id: e.id,
+    nombre: e.nombre,
+    activa: e.activa,
+    esGlobal: false,
     valores: (e.escala_valores ?? []).sort((a, b) => a.orden - b.orden),
-    escala_valores: undefined,
   }))
-  return ok(formatted)
+
+  const globalFormatted = (assigned ?? [])
+    .map(a => a.escalas)
+    .filter(Boolean)
+    .map(e => ({
+      id: e!.id,
+      nombre: e!.nombre,
+      activa: e!.activa,
+      esGlobal: true,
+      valores: (e!.escala_valores ?? []).sort((a, b) => a.orden - b.orden),
+    }))
+
+  return ok([...ownFormatted, ...globalFormatted])
 }
 
 export async function POST(request: NextRequest, { params }: Params) {
@@ -63,33 +79,19 @@ export async function POST(request: NextRequest, { params }: Params) {
 
   const supabase = await createClient()
 
-  type NumericalData = { tipo: 'numerica'; nombre: string; min_valor: number; max_valor: number }
-  type LiteralData = { tipo: 'literal'; nombre: string; valores: { codigo: string; descripcion?: string; orden: number }[] }
-
-  const d = parsed.data as NumericalData | LiteralData
-  const valores = d.tipo === 'literal' ? d.valores : undefined
-
   const { data: escala, error } = await supabase
     .from('escalas')
-    .insert({
-      nombre: d.nombre,
-      tipo: d.tipo,
-      min_valor: d.tipo === 'numerica' ? d.min_valor : null,
-      max_valor: d.tipo === 'numerica' ? d.max_valor : null,
-      institucion_id,
-    })
-    .select('id, nombre, tipo')
+    .insert({ nombre: parsed.data.nombre, institucion_id })
+    .select('id, nombre, activa')
     .single()
 
   if (error) return Err.server(error.message)
 
-  if (valores && valores.length > 0) {
-    const { error: vError } = await supabase
-      .from('escala_valores')
-      .insert(valores.map(v => ({ codigo: v.codigo, descripcion: v.descripcion ?? null, orden: v.orden, escala_id: escala.id })))
+  const { error: vError } = await supabase
+    .from('escala_valores')
+    .insert(parsed.data.valores.map(v => ({ ...v, escala_id: escala.id })))
 
-    if (vError) return Err.server(vError.message)
-  }
+  if (vError) return Err.server(vError.message)
 
-  return created(escala)
+  return created({ ...escala, esGlobal: false, valores: parsed.data.valores })
 }

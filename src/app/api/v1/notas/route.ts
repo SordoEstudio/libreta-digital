@@ -27,35 +27,12 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: evaluacion } = await supabase
     .from('evaluaciones')
-    .select('id, nombre, tipo, institucion_id, materias(id, materias_catalogo(nombre), escala_id, cursos(id, nombre, escala_id))')
+    .select('id, nombre, tipo, institucion_id')
     .eq('id', parsed.data.evaluacion_id)
     .single()
 
   if (!evaluacion) return Err.notFound('Evaluación no encontrada')
   if (!isSuperadmin(session) && !hasAnyRole(session, evaluacion.institucion_id, ['admin', 'docente'])) return Err.forbidden()
-
-  const mat = evaluacion.materias as {
-    id: string
-    materias_catalogo: { nombre: string } | null
-    escala_id: string | null
-    cursos: { id: string; nombre: string; escala_id: string | null } | null
-  } | null
-  const escala_id = mat?.escala_id ?? mat?.cursos?.escala_id
-
-  if (escala_id && parsed.data.valor_numerico !== undefined) {
-    const { data: escala } = await supabase
-      .from('escalas')
-      .select('tipo, min_valor, max_valor')
-      .eq('id', escala_id)
-      .single()
-
-    if (escala?.tipo === 'numerica') {
-      const min = escala.min_valor ?? 0
-      const max = escala.max_valor ?? 10
-      if (parsed.data.valor_numerico < min || parsed.data.valor_numerico > max)
-        return Err.validation(`Valor debe estar entre ${min} y ${max}`)
-    }
-  }
 
   const { data: alumno } = await supabase
     .from('alumnos')
