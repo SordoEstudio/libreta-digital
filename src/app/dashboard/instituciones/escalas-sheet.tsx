@@ -5,29 +5,29 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Building2, Loader2 } from 'lucide-react'
+import { Layers, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-interface Institucion {
+interface Escala {
   id: string
   nombre: string
 }
 
 interface Props {
-  escalaId: string
-  escalaNombre: string
-  instituciones: Institucion[]
+  instId: string
+  instNombre: string
+  escalas: Escala[]
   asignadas: string[]
 }
 
-export function AsignarEscalaSheet({ escalaId, escalaNombre, instituciones, asignadas }: Props) {
+export function EscalasInstitucionSheet({ instId, instNombre, escalas, asignadas }: Props) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [asignadasLocal, setAsignadasLocal] = useState<string[]>(asignadas)
 
-  async function handleToggle(instId: string, checked: boolean) {
-    setLoadingId(instId)
+  async function handleToggle(escalaId: string, checked: boolean) {
+    setLoadingId(escalaId)
     if (checked) {
       const res = await fetch(`/api/v1/instituciones/${instId}/escalas/asignaciones`, {
         method: 'POST',
@@ -35,7 +35,7 @@ export function AsignarEscalaSheet({ escalaId, escalaNombre, instituciones, asig
         body: JSON.stringify({ escala_id: escalaId }),
       })
       if (res.ok) {
-        setAsignadasLocal(prev => [...prev, instId])
+        setAsignadasLocal(prev => [...prev, escalaId])
         router.refresh()
       } else {
         const json = await res.json().catch(() => ({}))
@@ -46,7 +46,7 @@ export function AsignarEscalaSheet({ escalaId, escalaNombre, instituciones, asig
         method: 'DELETE',
       })
       if (res.ok) {
-        setAsignadasLocal(prev => prev.filter(id => id !== instId))
+        setAsignadasLocal(prev => prev.filter(id => id !== escalaId))
         router.refresh()
       } else {
         const json = await res.json().catch(() => ({}))
@@ -59,38 +59,38 @@ export function AsignarEscalaSheet({ escalaId, escalaNombre, instituciones, asig
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Building2 className="size-3.5 mr-1.5" />
-        Instituciones
+        <Layers className="size-3.5 mr-1.5" />
+        Escalas
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>{escalaNombre}</SheetTitle>
+            <SheetTitle>{instNombre}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-4 mt-6 px-4">
             <p className="text-sm text-muted-foreground">
-              Instituciones que pueden usar esta escala
+              Escalas globales disponibles para esta institución
             </p>
-            {instituciones.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sin instituciones registradas.</p>
+            {escalas.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin escalas globales creadas.</p>
             ) : (
               <div className="flex flex-col gap-1.5">
-                {instituciones.map(inst => (
+                {escalas.map(e => (
                   <label
-                    key={inst.id}
+                    key={e.id}
                     className="flex items-center gap-3 rounded-md border px-3 py-2.5 cursor-pointer hover:bg-accent/50 transition-colors"
                   >
-                    {loadingId === inst.id ? (
+                    {loadingId === e.id ? (
                       <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
                     ) : (
                       <Checkbox
-                        checked={asignadasLocal.includes(inst.id)}
-                        onCheckedChange={v => handleToggle(inst.id, !!v)}
+                        checked={asignadasLocal.includes(e.id)}
+                        onCheckedChange={v => handleToggle(e.id, !!v)}
                         disabled={!!loadingId}
                       />
                     )}
-                    <span className="text-sm">{inst.nombre}</span>
+                    <span className="text-sm">{e.nombre}</span>
                   </label>
                 ))}
               </div>

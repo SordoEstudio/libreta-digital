@@ -7,17 +7,38 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { Building2, Plus } from 'lucide-react'
+import { EscalasInstitucionSheet } from './escalas-sheet'
 
 export default async function InstitucionesPage() {
   const session = await requireSession()
   if (!isSuperadmin(session)) redirect('/dashboard')
 
   const supabase = await createClient()
-  const { data: instituciones } = await supabase
-    .from('instituciones')
-    .select('id, nombre, slug, tipo, activa, email, created_at')
-    .is('deleted_at', null)
-    .order('nombre')
+
+  const [{ data: instituciones }, { data: escalasGlobales }, { data: asignaciones }] = await Promise.all([
+    supabase
+      .from('instituciones')
+      .select('id, nombre, slug, tipo, activa, email, created_at')
+      .is('deleted_at', null)
+      .order('nombre'),
+    supabase
+      .from('escalas')
+      .select('id, nombre')
+      .is('institucion_id', null)
+      .eq('activa', true)
+      .order('nombre'),
+    supabase
+      .from('institucion_escalas')
+      .select('institucion_id, escala_id'),
+  ])
+
+  const escalasList = escalasGlobales ?? []
+
+  const asignMap = new Map<string, string[]>()
+  for (const a of asignaciones ?? []) {
+    const prev = asignMap.get(a.institucion_id) ?? []
+    asignMap.set(a.institucion_id, [...prev, a.escala_id])
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,15 +76,23 @@ export default async function InstitucionesPage() {
                 <p className="text-xs text-muted-foreground truncate">{inst.email}</p>
               )}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex gap-2">
               <Button
                 variant="secondary"
                 size="sm"
-                className="w-full"
+                className="flex-1"
                 render={<Link href={`/dashboard/${inst.slug}`} />}
               >
                 Ver institución
               </Button>
+              {escalasList.length > 0 && (
+                <EscalasInstitucionSheet
+                  instId={inst.id}
+                  instNombre={inst.nombre}
+                  escalas={escalasList}
+                  asignadas={asignMap.get(inst.id) ?? []}
+                />
+              )}
             </CardFooter>
           </Card>
         ))}
