@@ -75,16 +75,6 @@ export default async function InstitucionesPage() {
               {inst.email && (
                 <p className="text-xs text-muted-foreground truncate">{inst.email}</p>
               )}
-            </CardContent>
-            <CardFooter className="flex gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="flex-1"
-                render={<Link href={`/dashboard/${inst.slug}`} />}
-              >
-                Ver institución
-              </Button>
               {escalasList.length > 0 && (
                 <EscalasInstitucionSheet
                   instId={inst.id}
@@ -93,6 +83,16 @@ export default async function InstitucionesPage() {
                   asignadas={asignMap.get(inst.id) ?? []}
                 />
               )}
+            </CardContent>
+            <CardFooter>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                render={<Link href={`/dashboard/${inst.slug}`} />}
+              >
+                Ver institución
+              </Button>
             </CardFooter>
           </Card>
         ))}

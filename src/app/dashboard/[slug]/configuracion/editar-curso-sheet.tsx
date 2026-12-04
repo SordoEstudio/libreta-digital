@@ -148,7 +148,11 @@ export default function EditarCursoSheet({
                   onValueChange={v => setEscalaConceptualId(v === '__none__' ? '' : (v ?? ''))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sin escala (numérico)" />
+                    <SelectValue placeholder="Sin escala (numérico)">
+                      {escalaConceptualId
+                        ? (escalasConceptuales.find(e => e.id === escalaConceptualId)?.nombre ?? 'Sin escala (numérico)')
+                        : 'Sin escala (numérico)'}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="__none__">Sin escala (numérico)</SelectItem>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Layers, Loader2 } from 'lucide-react'
+import { Layers, Loader2, ChevronDown, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface Escala {
@@ -22,9 +22,12 @@ interface Props {
 
 export function EscalasInstitucionSheet({ instId, instNombre, escalas, asignadas }: Props) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [asignadasLocal, setAsignadasLocal] = useState<string[]>(asignadas)
+
+  const asignadasData = escalas.filter(e => asignadasLocal.includes(e.id))
 
   async function handleToggle(escalaId: string, checked: boolean) {
     setLoadingId(escalaId)
@@ -58,12 +61,38 @@ export function EscalasInstitucionSheet({ instId, instNombre, escalas, asignadas
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Layers className="size-3.5 mr-1.5" />
-        Escalas
-      </Button>
+      <div className="flex flex-col gap-1">
+        <button
+          onClick={() => setExpanded(v => !v)}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
+        >
+          {expanded
+            ? <ChevronDown className="size-3.5" />
+            : <ChevronRight className="size-3.5" />}
+          <Layers className="size-3.5" />
+          <span>{asignadasLocal.length} {asignadasLocal.length === 1 ? 'escala' : 'escalas'}</span>
+        </button>
 
-      <Sheet open={open} onOpenChange={setOpen}>
+        {expanded && (
+          <div className="pl-7 flex flex-col gap-0.5">
+            {asignadasData.length === 0 ? (
+              <span className="text-xs text-muted-foreground">Sin escalas asignadas</span>
+            ) : (
+              asignadasData.map(e => (
+                <span key={e.id} className="text-xs text-muted-foreground">{e.nombre}</span>
+              ))
+            )}
+            <button
+              onClick={() => setSheetOpen(true)}
+              className="text-xs text-primary hover:underline text-left mt-0.5 w-fit"
+            >
+              Editar…
+            </button>
+          </div>
+        )}
+      </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent>
           <SheetHeader>
             <SheetTitle>{instNombre}</SheetTitle>
