@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -605,7 +605,6 @@ export type Database = {
       cursos: {
         Row: {
           año_lectivo_id: string
-          concepto_aprobacion: string | null
           created_at: string
           deleted_at: string | null
           escala_conceptual_id: string | null
@@ -620,7 +619,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           año_lectivo_id: string
-          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           escala_conceptual_id?: string | null
@@ -634,7 +632,6 @@ export type Database = {
         }
         Update: {
           año_lectivo_id?: string
-          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           escala_conceptual_id?: string | null
@@ -658,7 +655,7 @@ export type Database = {
             foreignKeyName: "cursos_escala_conceptual_id_fkey"
             columns: ["escala_conceptual_id"]
             isOneToOne: false
-            referencedRelation: "escalas_conceptuales"
+            referencedRelation: "escalas"
             referencedColumns: ["id"]
           },
           {
@@ -746,8 +743,9 @@ export type Database = {
           },
         ]
       }
-      escala_conceptual_valores: {
+      escala_valores: {
         Row: {
+          aprobado: boolean
           codigo: string
           created_at: string
           escala_id: string
@@ -757,6 +755,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          aprobado: boolean
           codigo: string
           created_at?: string
           escala_id: string
@@ -765,47 +764,12 @@ export type Database = {
           orden: number
         }
         Update: {
+          aprobado?: boolean
           codigo?: string
           created_at?: string
           escala_id?: string
           id?: string
           label?: string
-          orden?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "escala_conceptual_valores_escala_id_fkey"
-            columns: ["escala_id"]
-            isOneToOne: false
-            referencedRelation: "escalas_conceptuales"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      escala_valores: {
-        Row: {
-          codigo: string
-          created_at: string
-          descripcion: string | null
-          escala_id: string
-          id: string
-          orden: number
-        }
-        ComputedFields: never
-        Insert: {
-          codigo: string
-          created_at?: string
-          descripcion?: string | null
-          escala_id: string
-          id?: string
-          orden: number
-        }
-        Update: {
-          codigo?: string
-          created_at?: string
-          descripcion?: string | null
-          escala_id?: string
-          id?: string
           orden?: number
         }
         Relationships: [
@@ -823,11 +787,8 @@ export type Database = {
           activa: boolean
           created_at: string
           id: string
-          institucion_id: string
-          max_valor: number | null
-          min_valor: number | null
+          institucion_id: string | null
           nombre: string
-          tipo: string
           updated_at: string
         }
         ComputedFields: never
@@ -835,22 +796,16 @@ export type Database = {
           activa?: boolean
           created_at?: string
           id?: string
-          institucion_id: string
-          max_valor?: number | null
-          min_valor?: number | null
+          institucion_id?: string | null
           nombre: string
-          tipo: string
           updated_at?: string
         }
         Update: {
           activa?: boolean
           created_at?: string
           id?: string
-          institucion_id?: string
-          max_valor?: number | null
-          min_valor?: number | null
+          institucion_id?: string | null
           nombre?: string
-          tipo?: string
           updated_at?: string
         }
         Relationships: [
@@ -862,28 +817,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      escalas_conceptuales: {
-        Row: {
-          created_at: string
-          descripcion: string | null
-          id: string
-          nombre: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          descripcion?: string | null
-          id?: string
-          nombre: string
-        }
-        Update: {
-          created_at?: string
-          descripcion?: string | null
-          id?: string
-          nombre?: string
-        }
-        Relationships: []
       }
       evaluacion_dimensiones: {
         Row: {
@@ -1223,10 +1156,43 @@ export type Database = {
           },
         ]
       }
+      institucion_escalas: {
+        Row: {
+          created_at: string
+          escala_id: string
+          institucion_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          escala_id: string
+          institucion_id: string
+        }
+        Update: {
+          created_at?: string
+          escala_id?: string
+          institucion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "institucion_escalas_escala_id_fkey"
+            columns: ["escala_id"]
+            isOneToOne: false
+            referencedRelation: "escalas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "institucion_escalas_institucion_id_fkey"
+            columns: ["institucion_id"]
+            isOneToOne: false
+            referencedRelation: "instituciones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       instituciones: {
         Row: {
           activa: boolean
-          concepto_aprobacion: string | null
           created_at: string
           deleted_at: string | null
           direccion: string | null
@@ -1250,7 +1216,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activa?: boolean
-          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           direccion?: string | null
@@ -1273,7 +1238,6 @@ export type Database = {
         }
         Update: {
           activa?: boolean
-          concepto_aprobacion?: string | null
           created_at?: string
           deleted_at?: string | null
           direccion?: string | null
@@ -1299,7 +1263,7 @@ export type Database = {
             foreignKeyName: "instituciones_escala_conceptual_id_fkey"
             columns: ["escala_conceptual_id"]
             isOneToOne: false
-            referencedRelation: "escalas_conceptuales"
+            referencedRelation: "escalas"
             referencedColumns: ["id"]
           },
         ]
