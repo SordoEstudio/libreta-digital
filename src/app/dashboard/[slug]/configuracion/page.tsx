@@ -34,7 +34,7 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
 
   const { data: inst } = await supabase
     .from('instituciones')
-    .select('id, nombre, logo_cuadrado_url, logo_rectangular_url, termino_recuperatorio, director_nombre, director_cargo, escala_conceptual_id, concepto_aprobacion')
+    .select('id, nombre, logo_cuadrado_url, logo_rectangular_url, termino_recuperatorio, director_nombre, director_cargo, escala_conceptual_id')
     .eq('slug', slug)
     .is('deleted_at', null)
     .single()
@@ -61,7 +61,7 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
   const { data: cursos } = selectedAño
     ? await supabase
         .from('cursos')
-        .select('id, nombre, nivel, turno, escala_conceptual_id, concepto_aprobacion')
+        .select('id, nombre, nivel, turno, escala_conceptual_id')
         .eq('año_lectivo_id', selectedAño.id)
         .is('deleted_at', null)
         .order('nombre')
@@ -79,18 +79,37 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
         .order('materias_catalogo(nombre)')
     : { data: null }
 
-  const { data: escalasConceptuales } = await supabase
-    .from('escalas_conceptuales')
-    .select('id, nombre, escala_conceptual_valores(codigo, label, orden)')
+  // Own institution scales
+  const { data: ownEscalas } = await supabase
+    .from('escalas')
+    .select('id, nombre, escala_valores(codigo, label, orden, aprobado)')
+    .eq('institucion_id', inst.id)
+    .eq('activa', true)
     .order('nombre')
 
-  type EscalaConceptualOpcion = { id: string; nombre: string; valores: Array<{codigo: string; label: string; orden: number}> }
-  const escalasOpciones: EscalaConceptualOpcion[] = (escalasConceptuales ?? []).map(e => ({
+  // Global templates assigned to this institution
+  const { data: assignedEscalas } = await supabase
+    .from('institucion_escalas')
+    .select('escalas(id, nombre, escala_valores(codigo, label, orden, aprobado))')
+    .eq('institucion_id', inst.id)
+
+  type EscalaConceptualOpcion = { id: string; nombre: string; valores: Array<{codigo: string; label: string; orden: number; aprobado: boolean}> }
+
+  const ownOpciones: EscalaConceptualOpcion[] = (ownEscalas ?? []).map(e => ({
     id: e.id,
     nombre: e.nombre,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    valores: ((e.escala_conceptual_valores ?? []) as any[]).map(v => ({ codigo: v.codigo, label: v.label, orden: v.orden })),
+    valores: (e.escala_valores ?? []).map(v => ({ codigo: v.codigo, label: v.label, orden: v.orden, aprobado: v.aprobado })),
   }))
+
+  const globalOpciones: EscalaConceptualOpcion[] = (assignedEscalas ?? [])
+    .map(a => a.escalas).filter(Boolean)
+    .map(e => ({
+      id: e!.id,
+      nombre: e!.nombre,
+      valores: (e!.escala_valores ?? []).map(v => ({ codigo: v.codigo, label: v.label, orden: v.orden, aprobado: v.aprobado })),
+    }))
+
+  const escalasOpciones: EscalaConceptualOpcion[] = [...ownOpciones, ...globalOpciones]
 
   type Periodo = { id: string; nombre: string; orden: number }
   const periodos = selectedAño
@@ -179,7 +198,6 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
                             initialNivel={c.nivel ?? null}
                             initialTurno={c.turno ?? null}
                             initialEscalaConceptualId={c.escala_conceptual_id ?? null}
-                            initialConceptoAprobacion={c.concepto_aprobacion ?? null}
                             escalasConceptuales={escalasOpciones}
                           />
                           <EliminarCursoButton
@@ -300,7 +318,6 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
           instId={inst.id}
           escalas={escalasOpciones}
           currentEscalaId={inst.escala_conceptual_id ?? null}
-          currentAprobacion={inst.concepto_aprobacion ?? null}
         />
       </div>
 

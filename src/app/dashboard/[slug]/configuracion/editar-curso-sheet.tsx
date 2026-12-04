@@ -17,7 +17,7 @@ const TURNOS = [
   { value: 'noche', label: 'Noche' },
 ]
 
-type EscalaValor = { codigo: string; label: string; orden: number }
+type EscalaValor = { codigo: string; label: string; orden: number; aprobado: boolean }
 type EscalaOpcion = { id: string; nombre: string; valores: EscalaValor[] }
 
 interface Props {
@@ -26,13 +26,12 @@ interface Props {
   initialNivel: string | null
   initialTurno: string | null
   initialEscalaConceptualId?: string | null
-  initialConceptoAprobacion?: string | null
   escalasConceptuales?: EscalaOpcion[]
 }
 
 export default function EditarCursoSheet({
   cursoId, initialNombre, initialNivel, initialTurno,
-  initialEscalaConceptualId, initialConceptoAprobacion,
+  initialEscalaConceptualId,
   escalasConceptuales = [],
 }: Props) {
   const router = useRouter()
@@ -42,21 +41,19 @@ export default function EditarCursoSheet({
   const [nivel, setNivel] = useState(initialNivel ?? '')
   const [turno, setTurno] = useState(initialTurno ?? '')
   const [escalaConceptualId, setEscalaConceptualId] = useState(initialEscalaConceptualId ?? '')
-  const [conceptoAprobacion, setConceptoAprobacion] = useState(initialConceptoAprobacion ?? '')
 
   function handleOpen() {
     setNombre(initialNombre)
     setNivel(initialNivel ?? '')
     setTurno(initialTurno ?? '')
     setEscalaConceptualId(initialEscalaConceptualId ?? '')
-    setConceptoAprobacion(initialConceptoAprobacion ?? '')
     setOpen(true)
   }
 
   const selectedEscala = escalasConceptuales.find(e => e.id === escalaConceptualId)
-  const sortedValores = selectedEscala
-    ? [...selectedEscala.valores].sort((a, b) => a.orden - b.orden)
-    : []
+  const aprobadas = selectedEscala
+    ? selectedEscala.valores.filter(v => v.aprobado).sort((a, b) => a.orden - b.orden).map(v => v.label).join(', ')
+    : null
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -66,7 +63,6 @@ export default function EditarCursoSheet({
     body.nivel = nivel || null
     body.turno = turno || null
     body.escala_conceptual_id = escalaConceptualId || null
-    body.concepto_aprobacion  = conceptoAprobacion || null
 
     const res = await fetch(`/api/v1/cursos/${cursoId}`, {
       method: 'PATCH',
@@ -145,41 +141,26 @@ export default function EditarCursoSheet({
             </div>
 
             {escalasConceptuales.length > 0 && (
-              <>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Escala conceptual</Label>
-                  <Select
-                    value={escalaConceptualId}
-                    onValueChange={v => { setEscalaConceptualId(v === '__none__' ? '' : (v ?? '')); setConceptoAprobacion('') }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sin escala (numérico)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Sin escala (numérico)</SelectItem>
-                      {escalasConceptuales.map(e => (
-                        <SelectItem key={e.id} value={e.id}>{e.nombre}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {selectedEscala && (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>Mínimo para aprobar</Label>
-                    <Select value={conceptoAprobacion} onValueChange={v => setConceptoAprobacion(v ?? '')}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {sortedValores.map(v => (
-                          <SelectItem key={v.codigo} value={v.codigo}>{v.label} ({v.codigo})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>Escala conceptual</Label>
+                <Select
+                  value={escalaConceptualId}
+                  onValueChange={v => setEscalaConceptualId(v === '__none__' ? '' : (v ?? ''))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sin escala (numérico)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Sin escala (numérico)</SelectItem>
+                    {escalasConceptuales.map(e => (
+                      <SelectItem key={e.id} value={e.id}>{e.nombre}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {aprobadas && (
+                  <p className="text-xs text-muted-foreground">Aprueban: {aprobadas}</p>
                 )}
-              </>
+              </div>
             )}
 
             <Button type="submit" disabled={loading || !nombre} className="mt-2">
