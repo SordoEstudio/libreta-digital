@@ -3,21 +3,44 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
 import { NuevaEscalaSheet } from './escala-sheet'
+import { UsoIndicator } from './uso-indicator'
 
 export default async function EscalasPage() {
   const session = await requireSession()
   if (!isSuperadmin(session)) redirect('/dashboard')
 
   const supabase = await createClient()
-  const { data: escalas } = await supabase
-    .from('escalas')
-    .select('id, nombre, activa, escala_valores(codigo, label, orden, aprobado)')
-    .is('institucion_id', null)
-    .order('nombre')
+
+  const [{ data: escalas }, { data: instituciones }, { data: asignaciones }] = await Promise.all([
+    supabase
+      .from('escalas')
+      .select('id, nombre, activa, escala_valores(codigo, label, orden, aprobado)')
+      .is('institucion_id', null)
+      .order('nombre'),
+    supabase
+      .from('instituciones')
+      .select('id, nombre')
+      .is('deleted_at', null)
+      .order('nombre'),
+    supabase
+      .from('institucion_escalas')
+      .select('escala_id, institucion_id'),
+  ])
+
+  const instMap = new Map((instituciones ?? []).map(i => [i.id, i]))
+
+  const asignMap = new Map<string, string[]>()
+  for (const a of asignaciones ?? []) {
+    const prev = asignMap.get(a.escala_id) ?? []
+    asignMap.set(a.escala_id, [...prev, a.institucion_id])
+  }
 
   const list = (escalas ?? []).map(e => ({
     ...e,
     valores: (e.escala_valores ?? []).sort((a, b) => a.orden - b.orden),
+    instUsando: (asignMap.get(e.id) ?? [])
+      .map(id => instMap.get(id))
+      .filter(Boolean) as { id: string; nombre: string }[],
   }))
 
   return (
@@ -54,6 +77,7 @@ export default async function EscalasPage() {
                   </span>
                 ))}
               </div>
+              <UsoIndicator instituciones={e.instUsando} />
             </div>
           ))}
         </div>
