@@ -198,6 +198,18 @@ export function AppSidebar({ session }: AppSidebarProps) {
                 {(isAdminLevel || isDocente) && (
                   <SidebarMenuItem>
                     <SidebarMenuButton
+                      render={<Link href={`/dashboard/${activeSlug}/contenidos`} />}
+                      isActive={pathname.startsWith(`/dashboard/${activeSlug}/contenidos`)}
+                    >
+                      <FolderOpen />
+                      Contenidos
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {(isAdminLevel || isDocente) && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
                       render={<Link href={`/dashboard/${activeSlug}/comunicados`} />}
                       isActive={pathname.startsWith(`/dashboard/${activeSlug}/comunicados`)}
                     >
