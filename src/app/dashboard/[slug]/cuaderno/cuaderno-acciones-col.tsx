@@ -20,12 +20,19 @@ interface Props {
   periodos: Periodo[]
   dimensiones: Dimension[]
   unidades: Unidad[]
+  totalAlumnos: number
+  alumnosConNota: number
 }
 
-export default function CuadernoAccionesCol({ evalRef, periodos, dimensiones, unidades }: Props) {
+export default function CuadernoAccionesCol({ evalRef, periodos, dimensiones, unidades, totalAlumnos, alumnosConNota }: Props) {
   return (
     <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-      <CompartirEvalRefBtn evalRefId={evalRef.id} initialCompartida={!!evalRef.compartidaAt} />
+      <CompartirEvalRefBtn
+        evalRefId={evalRef.id}
+        initialCompartida={!!evalRef.compartidaAt}
+        totalAlumnos={totalAlumnos}
+        alumnosConNota={alumnosConNota}
+      />
       <EditarEvalRefSheet
         evalRefId={evalRef.id}
         initialNombre={evalRef.nombre}
