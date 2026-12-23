@@ -15,9 +15,8 @@ import type { SessionUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/client'
 import {
   Building2, LayoutDashboard, GraduationCap,
-  BookOpen, LogOut, Library, BookMarked, MessageSquare, Layers, NotebookPen,
-  FolderOpen, FileText, HelpCircle, ClipboardCheck, UserCog, UsersRound, Activity,
-  CalendarDays,
+  BookOpen, LogOut, Library, MessageSquare, Layers, NotebookPen,
+  FolderOpen, FileText, HelpCircle, ClipboardCheck, UserCog, CalendarDays,
 } from 'lucide-react'
 import { NotificationBell } from '@/components/notification-bell'
 
@@ -243,29 +242,11 @@ export function AppSidebar({ session }: AppSidebarProps) {
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/materias`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/materias`)}
+                    render={<Link href={`/dashboard/${activeSlug}/catalogo`} />}
+                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/catalogo`) || pathname.startsWith(`/dashboard/${activeSlug}/materias`) || pathname.startsWith(`/dashboard/${activeSlug}/evaluaciones-institucionales`)}
                   >
                     <Library />
-                    Materias
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/evaluaciones-institucionales`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/evaluaciones-institucionales`)}
-                  >
-                    <BookMarked />
-                    Ev. institucionales
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/configuracion/dimension-plantillas`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/configuracion/dimension-plantillas`)}
-                  >
-                    <Layers />
-                    Plantillas
+                    Catálogo
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -291,7 +272,7 @@ export function AppSidebar({ session }: AppSidebarProps) {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={<Link href={`/dashboard/${activeSlug}/personal`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/personal`)}
+                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/personal`) || pathname.startsWith(`/dashboard/${activeSlug}/responsables`)}
                   >
                     <UserCog />
                     Personal
@@ -299,40 +280,11 @@ export function AppSidebar({ session }: AppSidebarProps) {
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/responsables`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/responsables`)}
-                  >
-                    <UsersRound />
-                    Responsables
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
-        {/* Administración — admin only */}
-        {activeSlug && isAdminLevel && (
-          <SidebarGroup className="pt-0">
-            <SidebarGroupLabel>Administración</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
                     render={<Link href={`/dashboard/${activeSlug}/acuses`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/acuses`)}
+                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/acuses`) || pathname.startsWith(`/dashboard/${activeSlug}/actividad`)}
                   >
                     <ClipboardCheck />
-                    Acuses
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/actividad`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/actividad`)}
-                  >
-                    <Activity />
-                    Actividad
+                    Seguimiento
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

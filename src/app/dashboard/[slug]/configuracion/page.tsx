@@ -5,7 +5,7 @@ import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { BookOpen, CalendarClock } from 'lucide-react'
+import { BookOpen, CalendarClock, Layers } from 'lucide-react'
 import { BrandingSheet } from './branding-sheet'
 import TerminoRecuperatorioForm from './termino-recuperatorio-form'
 import DirectorForm from './director-form'
@@ -122,7 +122,16 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold">Configuración</h1>
-          <NuevoAñoSheet instId={inst.id} />
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/dashboard/${slug}/configuracion/dimension-plantillas`}
+              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Layers className="size-3.5" />
+              Plantillas
+            </Link>
+            <NuevoAñoSheet instId={inst.id} />
+          </div>
         </div>
 
         {añosList.length > 0 && (

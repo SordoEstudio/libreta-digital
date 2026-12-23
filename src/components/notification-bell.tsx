@@ -108,7 +108,7 @@ export function NotificationBell({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <DropdownMenu onOpenChange={handleOpenChange}>
-        <DropdownMenuTrigger className="relative flex size-9 items-center justify-center rounded-md outline-hidden hover:bg-accent">
+        <DropdownMenuTrigger className="relative flex size-9 items-center justify-center rounded-md outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
           <Bell className="size-5" />
           {sinLeer > 0 && (
             <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-500" />

@@ -9,9 +9,10 @@ import { UserCog } from 'lucide-react'
 
 type Params = { params: Promise<{ slug: string }> }
 
-const PERSONAL_ROLES = [
+const ALL_ROLES = [
   { value: 'admin', label: 'Admin' },
   { value: 'docente', label: 'Docente' },
+  { value: 'responsable', label: 'Responsable' },
 ]
 
 export default async function PersonalPage({ params }: Params) {
@@ -37,7 +38,7 @@ export default async function PersonalPage({ params }: Params) {
     .from('memberships')
     .select('rol, activo, personas(id, nombre, apellido, email, telefono, dni, direccion)')
     .eq('institucion_id', inst.id)
-    .in('rol', ['admin', 'docente'])
+    .in('rol', ['admin', 'docente', 'responsable'])
     .order('rol')
 
   type PersonaCol = { id: string; nombre: string; apellido: string | null; email: string | null; telefono: string | null; dni: string | null; direccion: string | null } | null
@@ -60,7 +61,6 @@ export default async function PersonalPage({ params }: Params) {
     .map(m => (m.personas as PersonaCol)?.id).filter(Boolean) as string[]
 
   const materiasByDocente: Record<string, ChipItem[]> = {}
-
   if (docenteIds.length > 0) {
     const { data: asignaciones } = await admin
       .from('materia_docentes')
@@ -74,28 +74,61 @@ export default async function PersonalPage({ params }: Params) {
     }
   }
 
+  const responsableIds = (memberships ?? [])
+    .filter(m => m.rol === 'responsable')
+    .map(m => (m.personas as PersonaCol)?.id).filter(Boolean) as string[]
+
+  const autoAlumnoIds = new Set<string>()
+  if (responsableIds.length > 0) {
+    const { data: autoAlumnos } = await admin
+      .from('alumnos')
+      .select('id')
+      .eq('institucion_id', inst.id)
+      .in('persona_id', responsableIds)
+    for (const a of autoAlumnos ?? []) autoAlumnoIds.add(a.id)
+  }
+
+  const alumnosByResponsable: Record<string, ChipItem[]> = {}
+  if (responsableIds.length > 0) {
+    const { data: relaciones } = await admin
+      .from('alumno_responsables')
+      .select('persona_id, alumnos(id, nombre)')
+      .in('persona_id', responsableIds)
+    for (const r of relaciones ?? []) {
+      const alumno = r.alumnos as ChipItem | null
+      if (!alumno) continue
+      if (!alumnosByResponsable[r.persona_id]) alumnosByResponsable[r.persona_id] = []
+      alumnosByResponsable[r.persona_id].push({
+        id: alumno.id,
+        nombre: autoAlumnoIds.has(alumno.id) ? `${alumno.nombre} (auto)` : alumno.nombre,
+      })
+    }
+  }
+
+  const activos = (memberships ?? []).filter(m => m.activo).length
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Personal</h1>
-          <p className="text-sm text-muted-foreground">{memberships?.filter(m => m.activo).length ?? 0} miembros activos</p>
+          <p className="text-sm text-muted-foreground">{activos} miembros activos</p>
         </div>
-        <NuevoUsuarioSheet instId={inst.id} roles={PERSONAL_ROLES} />
+        <NuevoUsuarioSheet instId={inst.id} roles={ALL_ROLES} />
       </div>
 
-      {(memberships ?? []).filter(m => m.activo).length === 0 ? (
+      {activos === 0 ? (
         <EmptyState
           icon={UserCog}
           title="Sin personal activo"
           description="Agregá el primer miembro del equipo para gestionar la institución."
-          action={<NuevoUsuarioSheet instId={inst.id} roles={PERSONAL_ROLES} />}
+          action={<NuevoUsuarioSheet instId={inst.id} roles={ALL_ROLES} />}
         />
       ) : (
         <UsuariosTabla
           instId={inst.id}
-          availableRoles={['admin', 'docente']}
-          rolesEdicion={PERSONAL_ROLES}
+          availableRoles={['admin', 'docente', 'responsable']}
+          rolesEdicion={ALL_ROLES}
           usuarios={(memberships ?? []).map(m => {
             const persona = m.personas as PersonaCol
             const id = persona?.id ?? ''
@@ -111,7 +144,7 @@ export default async function PersonalPage({ params }: Params) {
               telefono: persona?.telefono ?? null,
               dni: persona?.dni ?? null,
               direccion: persona?.direccion ?? null,
-              alumnos: [],
+              alumnos: alumnosByResponsable[id] ?? [],
               materias: materiasByDocente[id] ?? [],
             }
           })}

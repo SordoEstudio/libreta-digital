@@ -6,10 +6,11 @@ import Link from 'next/link'
 import { cn } from 'cn'
 import { AcusesTable } from './acuses-table'
 import type { AlumnoAcuse } from './acuses-table'
+import { ActividadTable, type ActividadRow } from '../actividad/actividad-table'
 
 type PageProps = {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ año?: string; periodo?: string }>
+  searchParams: Promise<{ año?: string; periodo?: string; tab?: string }>
 }
 
 type AñoItem = { id: string; nombre: string; activo: boolean }
@@ -17,7 +18,8 @@ type PeriodoItem = { id: string; nombre: string; orden: number; publicado_at: st
 
 export default async function AcusesPage({ params, searchParams }: PageProps) {
   const { slug } = await params
-  const { año: añoParam, periodo: periodoParam } = await searchParams
+  const { año: añoParam, periodo: periodoParam, tab } = await searchParams
+  const activeTab = tab === 'actividad' ? 'actividad' : 'acuses'
 
   const session = await requireSession()
 
@@ -38,6 +40,25 @@ export default async function AcusesPage({ params, searchParams }: PageProps) {
 
   const admin = createAdminClient()
 
+  if (activeTab === 'actividad') {
+    const { data: logs } = await admin
+      .from('actividad_log')
+      .select('id, accion, entidad, entidad_id, metadata, created_at, personas(nombre, apellido)')
+      .eq('institucion_id', inst.id)
+      .order('created_at', { ascending: false })
+      .limit(500)
+
+    return (
+      <div className="flex flex-col gap-6">
+        <SeguimientoHeader slug={slug} activeTab="actividad" />
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">Últimas {(logs ?? []).length} acciones registradas</p>
+          <ActividadTable rows={(logs ?? []) as ActividadRow[]} />
+        </div>
+      </div>
+    )
+  }
+
   // Fetch años lectivos
   const { data: añosRaw } = await admin
     .from('años_lectivos')
@@ -51,10 +72,7 @@ export default async function AcusesPage({ params, searchParams }: PageProps) {
   if (añosList.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="text-xl font-semibold md:text-2xl">Acuses de boletín</h1>
-          <p className="text-sm text-muted-foreground">{inst.nombre}</p>
-        </div>
+        <SeguimientoHeader slug={slug} activeTab="acuses" />
         <p className="text-sm text-muted-foreground">No hay años lectivos configurados.</p>
       </div>
     )
@@ -308,6 +326,40 @@ export default async function AcusesPage({ params, searchParams }: PageProps) {
   )
 }
 
+// ── Shared tab header ─────────────────────────────────────────────────────────
+
+function SeguimientoHeader({ slug, activeTab }: { slug: string; activeTab: 'acuses' | 'actividad' }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold md:text-2xl">Seguimiento</h1>
+      <nav className="flex border-b gap-0">
+        <Link
+          href={`/dashboard/${slug}/acuses`}
+          className={cn(
+            'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
+            activeTab === 'acuses'
+              ? 'border-primary text-foreground'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          )}
+        >
+          Acuses de boletín
+        </Link>
+        <Link
+          href={`/dashboard/${slug}/acuses?tab=actividad`}
+          className={cn(
+            'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
+            activeTab === 'actividad'
+              ? 'border-primary text-foreground'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          )}
+        >
+          Registro de actividad
+        </Link>
+      </nav>
+    </div>
+  )
+}
+
 // ── Layout helper ─────────────────────────────────────────────────────────────
 
 function AcusesLayout({
@@ -329,10 +381,7 @@ function AcusesLayout({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold md:text-2xl">Acuses de boletín</h1>
-        <p className="text-sm text-muted-foreground">{inst.nombre}</p>
-      </div>
+      <SeguimientoHeader slug={slug} activeTab="acuses" />
 
       {/* Año selector */}
       <div className="flex flex-wrap gap-2">
