@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Share2, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react'
+import { Share2, Loader2, AlertTriangle } from 'lucide-react'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -21,13 +21,7 @@ export default function CompartirEvalRefBtn({ evalRefId, initialCompartida, tota
   const [compartida, setCompartida] = useState(initialCompartida)
   const [loading, setLoading] = useState(false)
 
-  if (compartida) {
-    return (
-      <span title="Compartida con responsables" className="inline-flex items-center justify-center p-0.5 text-emerald-500">
-        <CheckCircle2 className="size-3" />
-      </span>
-    )
-  }
+  if (compartida) return null
 
   async function handleConfirm() {
     setLoading(true)
