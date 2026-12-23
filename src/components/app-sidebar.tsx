@@ -15,8 +15,9 @@ import type { SessionUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/client'
 import {
   Building2, LayoutDashboard, GraduationCap,
-  BookOpen, LogOut, Settings, Library, BookMarked, MessageSquare, Layers, NotebookPen,
+  BookOpen, LogOut, Library, BookMarked, MessageSquare, Layers, NotebookPen,
   FolderOpen, FileText, HelpCircle, ClipboardCheck, UserCog, UsersRound, Activity,
+  CalendarDays,
 } from 'lucide-react'
 import { NotificationBell } from '@/components/notification-bell'
 
@@ -224,10 +225,11 @@ export function AppSidebar({ session }: AppSidebarProps) {
           </SidebarGroup>
         )}
 
-        {/* Configuración — admin only */}
+        {/* Académico — admin only */}
         {activeSlug && isAdminLevel && (
           <SidebarGroup className="pt-0">
             <SidebarSeparator className="mb-2 group-data-[collapsible=icon]:hidden" />
+            <SidebarGroupLabel>Académico</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
@@ -235,8 +237,8 @@ export function AppSidebar({ session }: AppSidebarProps) {
                     render={<Link href={`/dashboard/${activeSlug}/configuracion`} />}
                     isActive={pathname.startsWith(`/dashboard/${activeSlug}/configuracion`)}
                   >
-                    <Settings />
-                    Años y cursos
+                    <CalendarDays />
+                    Años y períodos
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
@@ -263,9 +265,20 @@ export function AppSidebar({ session }: AppSidebarProps) {
                     isActive={pathname.startsWith(`/dashboard/${activeSlug}/configuracion/dimension-plantillas`)}
                   >
                     <Layers />
-                    Dim. plantillas
+                    Plantillas
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Personas — admin only */}
+        {activeSlug && isAdminLevel && (
+          <SidebarGroup className="pt-0">
+            <SidebarGroupLabel>Personas</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={<Link href={`/dashboard/${activeSlug}/alumnos`} />}
@@ -293,6 +306,17 @@ export function AppSidebar({ session }: AppSidebarProps) {
                     Responsables
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Administración — admin only */}
+        {activeSlug && isAdminLevel && (
+          <SidebarGroup className="pt-0">
+            <SidebarGroupLabel>Administración</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={<Link href={`/dashboard/${activeSlug}/acuses`} />}
@@ -339,18 +363,16 @@ export function AppSidebar({ session }: AppSidebarProps) {
           </SidebarMenuItem>
           {activeSlug && (
             <SidebarMenuItem>
-              <NotificationBell />
-            </SidebarMenuItem>
-          )}
-          {activeSlug && (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<Link href={`/dashboard/${activeSlug}/ayuda`} />}
-                isActive={pathname.startsWith(`/dashboard/${activeSlug}/ayuda`)}
-              >
-                <HelpCircle />
-                Ayuda
-              </SidebarMenuButton>
+              <div className="flex items-center gap-0.5 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
+                <NotificationBell compact />
+                <Link
+                  href={`/dashboard/${activeSlug}/ayuda`}
+                  className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground ${pathname.startsWith(`/dashboard/${activeSlug}/ayuda`) ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground/70'}`}
+                  title="Ayuda"
+                >
+                  <HelpCircle className="size-4" />
+                </Link>
+              </div>
             </SidebarMenuItem>
           )}
           <SidebarMenuItem className="group-data-[collapsible=icon]:block hidden">

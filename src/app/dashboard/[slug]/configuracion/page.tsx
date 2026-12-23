@@ -5,7 +5,7 @@ import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { BookOpen, Settings } from 'lucide-react'
+import { BookOpen, CalendarClock } from 'lucide-react'
 import { BrandingSheet } from './branding-sheet'
 import TerminoRecuperatorioForm from './termino-recuperatorio-form'
 import DirectorForm from './director-form'
@@ -143,11 +143,10 @@ export default async function ConfiguracionPage({ params, searchParams }: Props)
             ))}
             <Link
               href={`/dashboard/${slug}/configuracion/periodos`}
-              className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              title="Gestionar períodos"
+              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              <Settings className="size-3.5" />
-              <span className="sr-only">Gestionar períodos</span>
+              <CalendarClock className="size-3.5" />
+              Cierres y notificaciones
             </Link>
           </div>
         )}
