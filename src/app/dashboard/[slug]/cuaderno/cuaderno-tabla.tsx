@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Save, Loader2, ExternalLink, MessageSquarePlus, MessageSquare } from 'lucide-react'
+import { Save, Loader2, ExternalLink, MessageSquarePlus, Eye } from 'lucide-react'
 import CuadernoAccionesCol from './cuaderno-acciones-col'
 
 interface Alumno { id: string; nombre: string; apellido: string | null }
@@ -24,6 +24,7 @@ interface EvalRefCol {
   unidadIds: string[]
   dimensiones: Dimension[]
   notasMap: Record<string, string> // `${alumnoId}::${dimId|'__'}` → valor
+  compartidaAt: string | null
 }
 
 interface EvalLibretaColTabla {
@@ -476,9 +477,10 @@ export default function CuadernoTabla({
                       style={evalColor ? { borderTop: `3px solid ${evalColor}` } : undefined}
                       className={`group text-center px-2 py-1.5 text-xs font-semibold text-muted-foreground ${evIdx > 0 ? 'border-l-2 border-border/50' : 'border-l border-border/30'}`}>
                     <div className="flex items-center justify-center gap-0.5">
+                      {ev.compartidaAt && <Eye className="size-2.5 text-emerald-500 shrink-0" />}
                       <span className="truncate max-w-24">{ev.nombre}</span>
                       <CuadernoAccionesCol
-                        evalRef={{ id: ev.id, nombre: ev.nombre, tipo: ev.tipo, periodoId: ev.periodoId, dimensionIds: ev.dimensionIds, unidadIds: ev.unidadIds }}
+                        evalRef={{ id: ev.id, nombre: ev.nombre, tipo: ev.tipo, periodoId: ev.periodoId, dimensionIds: ev.dimensionIds, unidadIds: ev.unidadIds, compartidaAt: ev.compartidaAt }}
                         periodos={periodos}
                         dimensiones={todasDimensiones}
                         unidades={todasUnidades}

@@ -193,6 +193,7 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
       nombre: string
       tipo: 'numerica' | 'conceptual'
       periodoId: string | null
+      compartidaAt: string | null
       dimensionIds: string[]
       unidadIds: string[]
       dimensiones: Array<{ id: string; nombre: string; orden: number }>
@@ -240,7 +241,7 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
     // Eval refs for this materia + period
     const evalRefsQueryBase = supabase
       .from('evaluaciones_referencia')
-      .select('id, nombre, tipo, periodo_id, evaluacion_referencia_dimensiones(dimension_id), evaluacion_referencia_unidades(unidad_id)')
+      .select('id, nombre, tipo, periodo_id, compartida_at, evaluacion_referencia_dimensiones(dimension_id), evaluacion_referencia_unidades(unidad_id)')
       .eq('materia_id', selectedMateria.id)
       .is('deleted_at', null)
       .order('created_at', { ascending: true })
@@ -253,6 +254,7 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
       nombre: string
       tipo: string
       periodo_id: string | null
+      compartida_at: string | null
       evaluacion_referencia_dimensiones: Array<{ dimension_id: string }>
       evaluacion_referencia_unidades: Array<{ unidad_id: string }>
     }
@@ -289,6 +291,7 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
         nombre: ev.nombre,
         tipo: ev.tipo as 'numerica' | 'conceptual',
         periodoId: ev.periodo_id ?? null,
+        compartidaAt: ev.compartida_at ?? null,
         dimensionIds: ev.evaluacion_referencia_dimensiones.map(d => d.dimension_id),
         unidadIds: ev.evaluacion_referencia_unidades.map(u => u.unidad_id),
         dimensiones: resolvedDims,

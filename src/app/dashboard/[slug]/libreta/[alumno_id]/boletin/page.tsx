@@ -209,6 +209,112 @@ export default async function BoletinPage({ params }: Params) {
     .eq('alumno_id', alumno_id)
   const obsMap = new Map((observaciones ?? []).map(o => [o.periodo_id, o]))
 
+  // ── Notas de seguimiento (evaluaciones_referencia compartidas) ────────────
+  type NotaSeguimiento = {
+    evalRefId: string
+    evalNombre: string
+    evalTipo: string
+    matId: string
+    matNombre: string
+    notas: Array<{ dimId: string | null; dimNombre: string | null; dimOrden: number; valor_numerico: number | null; valor_literal: string | null }>
+  }
+  const notasSeguimiento: NotaSeguimiento[] = []
+
+  if (cursoBoletin) {
+    const { data: materiasDelCurso } = await adminBoletin
+      .from('materias')
+      .select('id, materias_catalogo(nombre)')
+      .eq('curso_id', cursoBoletin)
+      .is('deleted_at', null)
+
+    const materiaIds = (materiasDelCurso ?? []).map(m => m.id)
+
+    if (materiaIds.length > 0) {
+      const { data: evalRefsCompartidas } = await adminBoletin
+        .from('evaluaciones_referencia')
+        .select('id, nombre, tipo, materia_id, evaluacion_referencia_dimensiones(dimension_id)')
+        .in('materia_id', materiaIds)
+        .not('compartida_at', 'is', null)
+        .is('deleted_at', null)
+        .order('created_at', { ascending: true })
+
+      const evalRefIds = (evalRefsCompartidas ?? []).map(e => e.id)
+
+      if (evalRefIds.length > 0) {
+        const { data: notasRefData } = await adminBoletin
+          .from('notas_referencia')
+          .select('evaluacion_ref_id, dimension_id, valor_numerico, valor_literal')
+          .eq('alumno_id', alumno_id)
+          .in('evaluacion_ref_id', evalRefIds)
+
+        const { data: dimsData } = await adminBoletin
+          .from('materias_dimensiones')
+          .select('id, nombre, orden')
+          .in('materia_id', materiaIds)
+
+        const dimById = new Map((dimsData ?? []).map(d => [d.id, d]))
+
+        const notaRefByEvalDim = new Map<string, { valor_numerico: number | null; valor_literal: string | null }>()
+        for (const n of notasRefData ?? []) {
+          notaRefByEvalDim.set(`${n.evaluacion_ref_id}::${n.dimension_id ?? '__'}`, {
+            valor_numerico: n.valor_numerico,
+            valor_literal: n.valor_literal,
+          })
+        }
+
+        const matNombreMap = new Map(
+          (materiasDelCurso ?? []).map(m => [
+            m.id,
+            (m.materias_catalogo as { nombre: string } | null)?.nombre ?? '',
+          ])
+        )
+
+        for (const er of evalRefsCompartidas ?? []) {
+          type ErRaw = typeof er & { evaluacion_referencia_dimensiones: Array<{ dimension_id: string }> }
+          const erTyped = er as ErRaw
+          const dimIds = erTyped.evaluacion_referencia_dimensiones.map(d => d.dimension_id)
+          const cols = dimIds.length > 0 ? dimIds : [null as null]
+
+          const notas = cols
+            .map(dimId => {
+              const nota = notaRefByEvalDim.get(`${er.id}::${dimId ?? '__'}`)
+              if (!nota) return null
+              const dim = dimId ? dimById.get(dimId) : null
+              return {
+                dimId,
+                dimNombre: dim?.nombre ?? null,
+                dimOrden: dim?.orden ?? 0,
+                valor_numerico: nota.valor_numerico,
+                valor_literal: nota.valor_literal,
+              }
+            })
+            .filter((n): n is NonNullable<typeof n> => n !== null)
+
+          if (notas.length === 0) continue
+
+          notasSeguimiento.push({
+            evalRefId: er.id,
+            evalNombre: er.nombre,
+            evalTipo: er.tipo,
+            matId: er.materia_id,
+            matNombre: matNombreMap.get(er.materia_id) ?? '',
+            notas: notas.sort((a, b) => a.dimOrden - b.dimOrden),
+          })
+        }
+      }
+    }
+  }
+
+  // Group notas de seguimiento by materia
+  type SeguimientoMateria = { matNombre: string; evalRefs: NotaSeguimiento[] }
+  const seguimientoByMat = new Map<string, SeguimientoMateria>()
+  for (const ns of notasSeguimiento) {
+    if (!seguimientoByMat.has(ns.matId)) {
+      seguimientoByMat.set(ns.matId, { matNombre: ns.matNombre, evalRefs: [] })
+    }
+    seguimientoByMat.get(ns.matId)!.evalRefs.push(ns)
+  }
+
   // Boletín shows only published periods for all roles
   const notasVisible = (notas ?? []).filter(n => {
     const ev = n.evaluaciones as Evaluacion | null
@@ -628,6 +734,64 @@ export default async function BoletinPage({ params }: Params) {
           </div>
         )}
 
+
+        {/* Notas de seguimiento */}
+        {seguimientoByMat.size > 0 && (
+          <div className="mt-8">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3 print:text-gray-600">
+              Notas de seguimiento
+            </h2>
+            <div className="rounded-md border overflow-hidden print:border-gray-300">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="bg-muted/30 border-b print:bg-gray-50">
+                    <th className="text-left px-4 py-2 font-medium text-xs text-muted-foreground print:text-gray-600">Evaluación</th>
+                    <th className="text-left px-4 py-2 font-medium text-xs text-muted-foreground print:text-gray-600">Dimensión</th>
+                    <th className="text-center px-4 py-2 font-medium text-xs text-muted-foreground print:text-gray-600">Nota</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...seguimientoByMat.entries()].map(([matId, { matNombre, evalRefs }]) => (
+                    <>
+                      <tr key={`seg-mat-${matId}`} className="border-t border-b bg-muted/10 print:bg-gray-50/50">
+                        <td colSpan={3} className="px-4 py-1.5 text-xs font-semibold text-muted-foreground print:text-gray-500">
+                          {matNombre}
+                        </td>
+                      </tr>
+                      {evalRefs.map(er => {
+                        const hasDims = er.notas.some(n => n.dimNombre)
+                        if (!hasDims) {
+                          return (
+                            <tr key={er.evalRefId} className="border-t border-border/40">
+                              <td className="px-4 py-2 font-medium">{er.evalNombre}</td>
+                              <td className="px-4 py-2 text-muted-foreground print:text-gray-500">—</td>
+                              <td className="px-4 py-2 text-center font-semibold">
+                                {er.notas[0]?.valor_numerico?.toString() ?? er.notas[0]?.valor_literal ?? '—'}
+                              </td>
+                            </tr>
+                          )
+                        }
+                        return er.notas.map((n, nIdx) => (
+                          <tr key={`${er.evalRefId}::${n.dimId ?? '__'}`} className="border-t border-border/40">
+                            {nIdx === 0 && (
+                              <td className="px-4 py-2 font-medium align-top" rowSpan={er.notas.length}>
+                                {er.evalNombre}
+                              </td>
+                            )}
+                            <td className="px-4 py-2 text-muted-foreground print:text-gray-500">{n.dimNombre ?? '—'}</td>
+                            <td className="px-4 py-2 text-center font-semibold">
+                              {n.valor_numerico?.toString() ?? n.valor_literal ?? '—'}
+                            </td>
+                          </tr>
+                        ))
+                      })}
+                    </>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* Firmas — print only */}
         <FirmasSection

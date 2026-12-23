@@ -1,4 +1,5 @@
 import EditarEvalRefSheet from '@/components/eval-ref/editar-eval-ref-sheet'
+import CompartirEvalRefBtn from './compartir-eval-ref-btn'
 
 interface EvalRefMeta {
   id: string
@@ -7,6 +8,7 @@ interface EvalRefMeta {
   periodoId: string | null
   dimensionIds: string[]
   unidadIds: string[]
+  compartidaAt: string | null
 }
 
 interface Periodo { id: string; nombre: string; orden: number }
@@ -22,7 +24,8 @@ interface Props {
 
 export default function CuadernoAccionesCol({ evalRef, periodos, dimensiones, unidades }: Props) {
   return (
-    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+      <CompartirEvalRefBtn evalRefId={evalRef.id} initialCompartida={!!evalRef.compartidaAt} />
       <EditarEvalRefSheet
         evalRefId={evalRef.id}
         initialNombre={evalRef.nombre}

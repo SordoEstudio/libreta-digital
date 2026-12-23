@@ -1035,6 +1035,7 @@ export type Database = {
       }
       evaluaciones_referencia: {
         Row: {
+          compartida_at: string | null
           created_at: string
           deleted_at: string | null
           docente_id: string | null
@@ -1048,6 +1049,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          compartida_at?: string | null
           created_at?: string
           deleted_at?: string | null
           docente_id?: string | null
@@ -1060,6 +1062,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
+          compartida_at?: string | null
           created_at?: string
           deleted_at?: string | null
           docente_id?: string | null
