@@ -16,7 +16,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   Building2, LayoutDashboard, GraduationCap,
   BookOpen, LogOut, Library, MessageSquare, Layers, NotebookPen,
-  FolderOpen, FileText, HelpCircle, ClipboardCheck, UserCog, CalendarDays,
+  FolderOpen, FileText, HelpCircle, ClipboardCheck, CalendarDays,
 } from 'lucide-react'
 import { NotificationBell } from '@/components/notification-bell'
 
@@ -262,20 +262,15 @@ export function AppSidebar({ session }: AppSidebarProps) {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/alumnos`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/alumnos`)}
+                    render={<Link href={`/dashboard/${activeSlug}/personal`} />}
+                    isActive={
+                      pathname.startsWith(`/dashboard/${activeSlug}/personal`) ||
+                      pathname.startsWith(`/dashboard/${activeSlug}/responsables`) ||
+                      pathname.startsWith(`/dashboard/${activeSlug}/alumnos`)
+                    }
                   >
                     <GraduationCap />
-                    Alumnos
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    render={<Link href={`/dashboard/${activeSlug}/personal`} />}
-                    isActive={pathname.startsWith(`/dashboard/${activeSlug}/personal`) || pathname.startsWith(`/dashboard/${activeSlug}/responsables`)}
-                  >
-                    <UserCog />
-                    Personal
+                    Personas
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
