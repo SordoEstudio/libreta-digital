@@ -8,7 +8,6 @@ import {
 } from '@/components/ui/table'
 import Link from 'next/link'
 import { BookMarked, ClipboardList } from 'lucide-react'
-import NuevaEvalRefSheet from '@/components/eval-ref/nueva-eval-ref-sheet'
 import EvalRefAcciones from './eval-ref-acciones'
 
 type Params = { params: Promise<{ slug: string; materia_id: string }> }
@@ -111,9 +110,8 @@ export default async function ReferenciaPage({ params }: Params) {
             <span>Referencia</span>
           </div>
           <h1 className="text-2xl font-semibold">Notas de referencia</h1>
-          <p className="text-sm text-muted-foreground">{evalRefs?.length ?? 0} evaluaciones internas · No se publican en la libreta</p>
+          <p className="text-sm text-muted-foreground">{evalRefs?.length ?? 0} evaluaciones internas · No se publican en la libreta · Creá nuevas desde el Cuaderno</p>
         </div>
-        <NuevaEvalRefSheet materiaId={materia_id} periodos={periodos} dimensiones={dimensiones} />
       </div>
 
       {evalRefs && evalRefs.length > 0 ? (

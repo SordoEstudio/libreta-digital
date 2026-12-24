@@ -1806,6 +1806,59 @@ export type Database = {
           },
         ]
       }
+      conducta_boletin: {
+        Row: {
+          alumno_id: string
+          autor_id: string | null
+          created_at: string
+          id: string
+          periodo_id: string
+          valor: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alumno_id: string
+          autor_id?: string | null
+          created_at?: string
+          id?: string
+          periodo_id: string
+          valor: string
+          updated_at?: string
+        }
+        Update: {
+          alumno_id?: string
+          autor_id?: string | null
+          created_at?: string
+          id?: string
+          periodo_id?: string
+          valor?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conducta_boletin_alumno_id_fkey"
+            columns: ["alumno_id"]
+            isOneToOne: false
+            referencedRelation: "alumnos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conducta_boletin_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "personas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conducta_boletin_periodo_id_fkey"
+            columns: ["periodo_id"]
+            isOneToOne: false
+            referencedRelation: "periodos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       observaciones_boletin: {
         Row: {
           alumno_id: string

@@ -209,6 +209,12 @@ export default async function BoletinPage({ params }: Params) {
     .eq('alumno_id', alumno_id)
   const obsMap = new Map((observaciones ?? []).map(o => [o.periodo_id, o]))
 
+  const { data: conductasRaw } = await supabase
+    .from('conducta_boletin')
+    .select('periodo_id, valor')
+    .eq('alumno_id', alumno_id)
+  const conductaMap = new Map((conductasRaw ?? []).map(c => [c.periodo_id, c.valor]))
+
   // ── Notas de seguimiento (evaluaciones_referencia compartidas) ────────────
   type NotaSeguimiento = {
     evalRefId: string
@@ -701,6 +707,26 @@ export default async function BoletinPage({ params }: Params) {
                     </p>
                   )
                 })}
+            </div>
+          </div>
+        )}
+
+        {/* Conducta */}
+        {conductaMap.size > 0 && (
+          <div className="mt-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 print:text-gray-600">
+              Conducta
+            </h2>
+            <div className="flex flex-col gap-1">
+              {periodosBoletin
+                .filter(p => conductaMap.has(p.id))
+                .map(p => (
+                  <p key={p.id} className="text-sm text-muted-foreground print:text-gray-600">
+                    <span className="font-medium text-foreground print:text-black">{p.nombre}</span>
+                    {' — '}
+                    {conductaMap.get(p.id)}
+                  </p>
+                ))}
             </div>
           </div>
         )}

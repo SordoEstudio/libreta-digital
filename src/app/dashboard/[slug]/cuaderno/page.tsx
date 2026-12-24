@@ -204,6 +204,8 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
     evalsLibreta: EvalLibretaCol[]
     notaAprobacion: number | null
     observacionesMap?: Record<string, string>
+    asistenciaMap?: Record<string, number>
+    conductaMap?: Record<string, string>
   } | null = null
 
   if (selectedMateria && (selectedPeriodo || isTodos)) {
@@ -381,17 +383,40 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
       }
     })
 
-    // Observaciones del boletín — solo cuando hay período específico seleccionado
+    // Observaciones, asistencia, conducta — solo cuando hay período específico seleccionado
     let observacionesMap: Record<string, string> | undefined
+    let asistenciaMap: Record<string, number> | undefined
+    let conductaMap: Record<string, string> | undefined
     if (selectedPeriodo && alumnoIds.length > 0) {
-      const { data: obsRaw } = await supabase
-        .from('observaciones_boletin')
-        .select('alumno_id, texto')
-        .in('alumno_id', alumnoIds)
-        .eq('periodo_id', selectedPeriodo.id)
+      const [obsResult, asistResult, conductaResult] = await Promise.all([
+        supabase
+          .from('observaciones_boletin')
+          .select('alumno_id, texto')
+          .in('alumno_id', alumnoIds)
+          .eq('periodo_id', selectedPeriodo.id),
+        supabase
+          .from('asistencia_resumen')
+          .select('alumno_id, inasistencias_justificadas, inasistencias_injustificadas')
+          .eq('materia_id', selectedMateria.id)
+          .eq('periodo_id', selectedPeriodo.id),
+        supabase
+          .from('conducta_boletin')
+          .select('alumno_id, valor')
+          .in('alumno_id', alumnoIds)
+          .eq('periodo_id', selectedPeriodo.id),
+      ])
       observacionesMap = {}
-      for (const o of obsRaw ?? []) {
+      for (const o of obsResult.data ?? []) {
         if (o.alumno_id) observacionesMap[o.alumno_id] = o.texto
+      }
+      asistenciaMap = {}
+      for (const a of asistResult.data ?? []) {
+        const total = a.inasistencias_justificadas + a.inasistencias_injustificadas
+        if (total > 0) asistenciaMap[a.alumno_id] = total
+      }
+      conductaMap = {}
+      for (const c of conductaResult.data ?? []) {
+        if (c.alumno_id) conductaMap[c.alumno_id] = c.valor
       }
     }
 
@@ -403,6 +428,8 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
       evalsLibreta,
       notaAprobacion,
       observacionesMap,
+      asistenciaMap,
+      conductaMap,
     }
   }
 
@@ -468,6 +495,8 @@ export default async function CuadernoPage({ params, searchParams }: Params) {
             evalsLibreta={tableData.evalsLibreta}
             notaAprobacion={tableData.notaAprobacion}
             observacionesMap={tableData.observacionesMap}
+            asistenciaMap={tableData.asistenciaMap}
+            conductaMap={tableData.conductaMap}
             slug={slug}
           />
         </MobileOrientationGuard>

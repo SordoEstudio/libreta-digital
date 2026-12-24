@@ -57,6 +57,8 @@ interface Props {
   evalsLibreta?: EvalLibretaColTabla[]
   notaAprobacion?: number | null
   observacionesMap?: Record<string, string>
+  asistenciaMap?: Record<string, number>
+  conductaMap?: Record<string, string>
   slug: string
 }
 
@@ -88,6 +90,8 @@ export default function CuadernoTabla({
   evalsLibreta,
   notaAprobacion,
   observacionesMap,
+  asistenciaMap,
+  conductaMap,
   slug,
 }: Props) {
   const router = useRouter()
@@ -133,6 +137,16 @@ export default function CuadernoTabla({
   const [obsTextos, setObsTextos] = useState<Record<string, string>>(() => observacionesMap ?? {})
   const [savingObsId, setSavingObsId] = useState<string | null>(null)
   const periodoCerrado = (closedPeriodoIds?.size ?? 0) > 0
+
+  // Asistencia + Conducta local state
+  const [asistenciaLocal, setAsistenciaLocal] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {}
+    for (const [id, total] of Object.entries(asistenciaMap ?? {})) {
+      if (total > 0) init[id] = total.toString()
+    }
+    return init
+  })
+  const [conductaLocal, setConductaLocal] = useState<Record<string, string>>(() => conductaMap ?? {})
 
   // Libreta state — notasMap keys are `${alumnoId}::${dimId|'__'}`, procesoKey = `${evalId}::${alumnoId}::${dimId|'__'}`
   const [valoresLibreta, setValoresLibreta] = useState<Record<string, string>>(() => {
@@ -196,9 +210,11 @@ export default function CuadernoTabla({
     let n = 1 // alumno
     if (showLibreta && (evalsLibreta ?? []).length > 0) n += libretaColCount
     if (showProceso && evalRefsFiltradas.length > 0) n += procesoColCount
-if (observacionesMap !== undefined) n += 1
+    if (asistenciaMap !== undefined) n += 1
+    if (conductaMap !== undefined) n += 1
+    if (observacionesMap !== undefined) n += 1
     return n
-  }, [showLibreta, evalsLibreta, libretaColCount, showProceso, evalRefsFiltradas, procesoColCount, observacionesMap])
+  }, [showLibreta, evalsLibreta, libretaColCount, showProceso, evalRefsFiltradas, procesoColCount, asistenciaMap, conductaMap, observacionesMap])
 
   async function handleSaveObs(alumnoId: string, eliminar = false) {
     setSavingObsId(alumnoId)
@@ -307,15 +323,43 @@ if (observacionesMap !== undefined) n += 1
     return { errors, errorMessage }
   }
 
+  async function handleSaveAsistencia(): Promise<{ errors: number }> {
+    if (asistenciaMap === undefined) return { errors: 0 }
+    const registros = alumnos
+      .map(a => ({ alumno_id: a.id, inasistencias: parseInt(asistenciaLocal[a.id] || '0', 10) }))
+      .filter(r => !isNaN(r.inasistencias))
+    if (registros.length === 0) return { errors: 0 }
+    const res = await fetch(`/api/v1/materias/${materiaId}/asistencia`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ periodo_id: periodoId, registros }),
+    })
+    return { errors: res.ok ? 0 : 1 }
+  }
+
+  async function handleSaveConducta(): Promise<{ errors: number }> {
+    if (conductaMap === undefined) return { errors: 0 }
+    const conductas = alumnos.map(a => ({ alumno_id: a.id, valor: (conductaLocal[a.id] ?? '').trim() }))
+    if (conductas.length === 0) return { errors: 0 }
+    const res = await fetch('/api/v1/conducta-boletin/bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ periodo_id: periodoId, conductas }),
+    })
+    return { errors: res.ok ? 0 : 1 }
+  }
+
   async function handleSaveAll() {
     setSaving(true)
-    const [libreraResult, procesoResult] = await Promise.all([
+    const [libreraResult, procesoResult, asistenciaResult, conductaResult] = await Promise.all([
       handleSaveLibreta(),
       handleSaveProceso(),
+      handleSaveAsistencia(),
+      handleSaveConducta(),
     ])
     setSaving(false)
 
-    const total = libreraResult.errors + procesoResult.errors
+    const total = libreraResult.errors + procesoResult.errors + asistenciaResult.errors + conductaResult.errors
     if (total > 0) {
       const msg = libreraResult.errorMessage ?? procesoResult.errorMessage
       toast.error(msg ? `Error al guardar: ${msg}` : `${total} error(es) al guardar`)
@@ -414,6 +458,8 @@ if (observacionesMap !== undefined) n += 1
                   Libreta {(evalsLibreta ?? []).length > 0 && (evalsLibreta ?? []).every(ev => isClosed(ev.periodo_id)) && <span className="ml-1 text-[10px] font-normal text-amber-600">(período cerrado)</span>}
                 </th>
               )}
+              {asistenciaMap !== undefined && <th className="border-l" />}
+              {conductaMap !== undefined && <th className="border-l" />}
               {observacionesMap !== undefined && <th className="border-l" />}
             </tr>
 
@@ -480,6 +526,16 @@ if (observacionesMap !== undefined) n += 1
                 )
               })}
 
+              {asistenciaMap !== undefined && (
+                <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-14 border-l align-middle whitespace-nowrap">
+                  Asist.
+                </th>
+              )}
+              {conductaMap !== undefined && (
+                <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-16 border-l align-middle whitespace-nowrap">
+                  Conducta
+                </th>
+              )}
               {observacionesMap !== undefined && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-24 border-l align-middle">
                   Obs.
@@ -612,6 +668,34 @@ const row = (
                       return [mainCell, recupCell]
                     })
                   })}
+
+                  {/* Asistencia cell */}
+                  {asistenciaMap !== undefined && (
+                    <td className="px-1 py-1 border-l text-center">
+                      <Input
+                        type="number"
+                        min={0}
+                        value={asistenciaLocal[alumno.id] ?? ''}
+                        onChange={e => setAsistenciaLocal(prev => ({ ...prev, [alumno.id]: e.target.value }))}
+                        disabled={periodoCerrado}
+                        className="h-7 w-14 text-center text-xs p-1 disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground"
+                        placeholder="0"
+                      />
+                    </td>
+                  )}
+
+                  {/* Conducta cell */}
+                  {conductaMap !== undefined && (
+                    <td className="px-1 py-1 border-l text-center">
+                      <Input
+                        value={conductaLocal[alumno.id] ?? ''}
+                        onChange={e => setConductaLocal(prev => ({ ...prev, [alumno.id]: e.target.value }))}
+                        disabled={periodoCerrado}
+                        className="h-7 w-16 text-center text-xs p-1 disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground"
+                        placeholder="—"
+                      />
+                    </td>
+                  )}
 
                   {/* Obs cell */}
                   {observacionesMap !== undefined && (
