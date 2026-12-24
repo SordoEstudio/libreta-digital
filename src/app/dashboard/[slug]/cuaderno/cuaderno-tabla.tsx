@@ -74,23 +74,6 @@ function displayNombre(a: Alumno) {
   return a.apellido ? `${a.apellido}, ${a.nombre}` : a.nombre
 }
 
-function calcPromedio(alumnoId: string, evalRefs: EvalRefCol[]): number | null {
-  const vals: number[] = []
-  for (const ev of evalRefs) {
-    if (ev.tipo !== 'numerica') continue
-    if (ev.dimensiones.length > 0) {
-      for (const d of ev.dimensiones) {
-        const v = parseFloat(ev.notasMap[notaKey(alumnoId, d.id)] ?? '')
-        if (Number.isFinite(v)) vals.push(v)
-      }
-    } else {
-      const v = parseFloat(ev.notasMap[notaKey(alumnoId, null)] ?? '')
-      if (Number.isFinite(v)) vals.push(v)
-    }
-  }
-  if (vals.length === 0) return null
-  return Math.round((vals.reduce((s, v) => s + v, 0) / vals.length) * 100) / 100
-}
 
 export default function CuadernoTabla({
   alumnos,
@@ -213,8 +196,7 @@ export default function CuadernoTabla({
     let n = 1 // alumno
     if (showLibreta && (evalsLibreta ?? []).length > 0) n += libretaColCount
     if (showProceso && evalRefsFiltradas.length > 0) n += procesoColCount
-    if (showProceso && evalRefsFiltradas.some(ev => ev.tipo === 'numerica')) n += 1
-    if (observacionesMap !== undefined) n += 1
+if (observacionesMap !== undefined) n += 1
     return n
   }, [showLibreta, evalsLibreta, libretaColCount, showProceso, evalRefsFiltradas, procesoColCount, observacionesMap])
 
@@ -472,13 +454,6 @@ export default function CuadernoTabla({
                 )
               })}
 
-              {/* Prom — after Referencia, before Libreta */}
-              {showProceso && evalRefsFiltradas.some(ev => ev.tipo === 'numerica') && (
-                <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-20 border-l align-middle">
-                  Prom.
-                </th>
-              )}
-
               {/* Libreta eval names */}
               {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
                 const mainCols = ev.dimensiones.length > 0 ? ev.dimensiones.length : 1
@@ -556,8 +531,7 @@ export default function CuadernoTabla({
           </thead>
           <tbody>
             {sorted.map((alumno, idx) => {
-              const promedio = showProceso ? calcPromedio(alumno.id, evalRefsFiltradas) : null
-              const row = (
+const row = (
                 <tr key={alumno.id} className={idx % 2 === 0 ? '' : 'bg-muted/10'}>
                   <td className="px-3 py-1.5 font-medium sticky left-0 bg-background border-r">
                     {displayNombre(alumno)}
@@ -587,15 +561,6 @@ export default function CuadernoTabla({
                       )
                     })
                   })}
-
-                  {/* Promedio */}
-                  {showProceso && evalRefsFiltradas.some(ev => ev.tipo === 'numerica') && (
-                    <td className="px-2 py-1 text-center border-l">
-                      <span className="text-sm font-semibold">
-                        {promedio !== null ? promedio : '—'}
-                      </span>
-                    </td>
-                  )}
 
                   {/* Libreta cells — interleaved dim | R | dim | R */}
                   {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
