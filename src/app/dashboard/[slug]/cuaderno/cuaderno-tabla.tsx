@@ -111,6 +111,9 @@ export default function CuadernoTabla({
   const [showProceso, setShowProceso] = useState(true)
   const [showLibreta, setShowLibreta] = useState(true)
   const [showRecuperatorios, setShowRecuperatorios] = useState(true)
+  const [showAsistencia, setShowAsistencia] = useState(true)
+  const [showConducta, setShowConducta] = useState(true)
+  const [showObs, setShowObs] = useState(true)
   const [selectedUnidad, setSelectedUnidad] = useState<string>('todas')
 
   const evalRefsFiltradas = useMemo(() => {
@@ -210,11 +213,11 @@ export default function CuadernoTabla({
     let n = 1 // alumno
     if (showLibreta && (evalsLibreta ?? []).length > 0) n += libretaColCount
     if (showProceso && evalRefsFiltradas.length > 0) n += procesoColCount
-    if (asistenciaMap !== undefined) n += 1
-    if (conductaMap !== undefined) n += 1
-    if (observacionesMap !== undefined) n += 1
+    if (asistenciaMap !== undefined && showAsistencia) n += 1
+    if (conductaMap !== undefined && showConducta) n += 1
+    if (observacionesMap !== undefined && showObs) n += 1
     return n
-  }, [showLibreta, evalsLibreta, libretaColCount, showProceso, evalRefsFiltradas, procesoColCount, asistenciaMap, conductaMap, observacionesMap])
+  }, [showLibreta, evalsLibreta, libretaColCount, showProceso, evalRefsFiltradas, procesoColCount, asistenciaMap, showAsistencia, conductaMap, showConducta, observacionesMap, showObs])
 
   async function handleSaveObs(alumnoId: string, eliminar = false) {
     setSavingObsId(alumnoId)
@@ -440,6 +443,39 @@ export default function CuadernoTabla({
             Referencia ({evalRefsFiltradas.length})
           </button>
         )}
+        {(asistenciaMap !== undefined || conductaMap !== undefined || observacionesMap !== undefined) && (
+          <span className="w-px h-4 bg-border shrink-0 mx-1" />
+        )}
+        {asistenciaMap !== undefined && (
+          <button
+            onClick={() => setShowAsistencia(v => !v)}
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              showAsistencia ? 'bg-accent border-primary/60 text-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Inasist.
+          </button>
+        )}
+        {conductaMap !== undefined && (
+          <button
+            onClick={() => setShowConducta(v => !v)}
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              showConducta ? 'bg-accent border-primary/60 text-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Conducta
+          </button>
+        )}
+        {observacionesMap !== undefined && (
+          <button
+            onClick={() => setShowObs(v => !v)}
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              showObs ? 'bg-accent border-primary/60 text-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Obs.
+          </button>
+        )}
       </div>
 
       <div className="overflow-x-auto rounded-md border">
@@ -458,9 +494,9 @@ export default function CuadernoTabla({
                   Libreta {(evalsLibreta ?? []).length > 0 && (evalsLibreta ?? []).every(ev => isClosed(ev.periodo_id)) && <span className="ml-1 text-[10px] font-normal text-amber-600">(período cerrado)</span>}
                 </th>
               )}
-              {asistenciaMap !== undefined && <th className="border-l" />}
-              {conductaMap !== undefined && <th className="border-l" />}
-              {observacionesMap !== undefined && <th className="border-l" />}
+              {asistenciaMap !== undefined && showAsistencia && <th className="border-l" />}
+              {conductaMap !== undefined && showConducta && <th className="border-l" />}
+              {observacionesMap !== undefined && showObs && <th className="border-l" />}
             </tr>
 
             {/* Row 2: eval names (with colSpan over their dims) */}
@@ -526,17 +562,17 @@ export default function CuadernoTabla({
                 )
               })}
 
-              {asistenciaMap !== undefined && (
+              {asistenciaMap !== undefined && showAsistencia && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-14 border-l align-middle whitespace-nowrap">
-                  Asist.
+                  Inasist.
                 </th>
               )}
-              {conductaMap !== undefined && (
+              {conductaMap !== undefined && showConducta && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-16 border-l align-middle whitespace-nowrap">
                   Conducta
                 </th>
               )}
-              {observacionesMap !== undefined && (
+              {observacionesMap !== undefined && showObs && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-24 border-l align-middle">
                   Obs.
                 </th>
@@ -670,7 +706,7 @@ const row = (
                   })}
 
                   {/* Asistencia cell */}
-                  {asistenciaMap !== undefined && (
+                  {asistenciaMap !== undefined && showAsistencia && (
                     <td className="px-1 py-1 border-l text-center">
                       <Input
                         type="number"
@@ -685,7 +721,7 @@ const row = (
                   )}
 
                   {/* Conducta cell */}
-                  {conductaMap !== undefined && (
+                  {conductaMap !== undefined && showConducta && (
                     <td className="px-1 py-1 border-l text-center">
                       <Input
                         value={conductaLocal[alumno.id] ?? ''}
@@ -698,7 +734,7 @@ const row = (
                   )}
 
                   {/* Obs cell */}
-                  {observacionesMap !== undefined && (
+                  {observacionesMap !== undefined && showObs && (
                     <td
                       className={`px-2 py-1 border-l ${periodoCerrado ? 'cursor-default' : 'cursor-pointer hover:bg-muted/30 transition-colors'}`}
                       onClick={() => { if (!periodoCerrado) setExpandedAlumnoId(expandedAlumnoId === alumno.id ? null : alumno.id) }}
@@ -712,7 +748,7 @@ const row = (
                 </tr>
               )
 
-              if (observacionesMap === undefined || expandedAlumnoId !== alumno.id || periodoCerrado) return row
+              if (observacionesMap === undefined || !showObs || expandedAlumnoId !== alumno.id || periodoCerrado) return row
 
               return [row,
                 <tr key={`obs-expanded::${alumno.id}`}>
