@@ -175,7 +175,7 @@ export default async function HomeAdmin({ instId, slug, instNombre, instTipo }: 
         </div>
       ) : alumnosActivos.length > 0 ? (
         <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-4 py-3">
-          <CheckCircle2 className="size-4 shrink-0 text-green-600" />
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
           <span className="text-sm text-muted-foreground">Todo en orden</span>
         </div>
       ) : null}

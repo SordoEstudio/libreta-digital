@@ -104,6 +104,19 @@ Las notas de referencia son evaluaciones **privadas** — no aparecen en la libr
 
 Desde el cuaderno también podés crear y editar evaluaciones de referencia directamente en el encabezado de las columnas de Referencia (ícono ✏️).
 
+### Compartir una evaluación de referencia
+
+Podés hacer visible una evaluación de referencia en la libreta de los responsables.
+
+1. En el cuaderno, pasá el mouse por el encabezado de una columna de **Referencia**
+2. Aparece el ícono de compartir → hacé clic
+3. Revisá la confirmación — si hay alumnos sin nota cargada aparece un aviso en amarillo
+4. Hacé clic en **Compartir** para confirmar
+
+> Esta acción no puede deshacerse.
+
+Después de compartir, aparece un indicador verde ✓ a la izquierda del nombre de la evaluación. Los responsables reciben una notificación dentro de la plataforma y la nota queda visible en la libreta de sus alumnos bajo el apartado **Notas de seguimiento**.
+
 ---
 
 ## Unidades temáticas

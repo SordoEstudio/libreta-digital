@@ -132,7 +132,7 @@ export function AcusesTable({ rows, periodoNombre }: Props) {
                       {grupo.rows.length} alumno{grupo.rows.length !== 1 ? 's' : ''}
                     </span>
                   </div>
-                  <span className={`text-xs font-medium ${allOk ? 'text-green-600' : noneOk ? 'text-destructive' : 'text-amber-600'}`}>
+                  <span className={`text-xs font-medium ${allOk ? 'text-emerald-600' : noneOk ? 'text-destructive' : 'text-amber-600'}`}>
                     {grupo.confirmados}/{grupo.totalResponsables} confirmados
                   </span>
                 </button>
@@ -166,7 +166,7 @@ export function AcusesTable({ rows, periodoNombre }: Props) {
 
                       const allConfirmed = row.confirmed_count === row.total_count && row.total_count > 0
                       const noneConfirmed = row.confirmed_count === 0
-                      const badgeVariant = allConfirmed ? 'default' : noneConfirmed ? 'destructive' : 'warning'
+                      const badgeVariant = allConfirmed ? 'success' : noneConfirmed ? 'destructive' : 'warning'
                       const badgeLabel = `${row.confirmed_count}/${row.total_count}${allConfirmed ? ' ✓' : ''}`
 
                       const lastConfirmed = row.last_confirmed_at
@@ -194,7 +194,7 @@ export function AcusesTable({ rows, periodoNombre }: Props) {
                           <td className="px-4 py-2.5">
                             <Badge
                               variant={badgeVariant}
-                              className={allConfirmed ? 'bg-green-100 text-green-700 border-green-200' : undefined}
+                              className={undefined}
                             >
                               {badgeLabel}
                             </Badge>
@@ -247,7 +247,7 @@ export function AcusesTable({ rows, periodoNombre }: Props) {
                 <div key={resp.persona_id} className="flex items-center justify-between gap-2 py-2 border-b last:border-0">
                   <span className="font-medium text-sm">{nombreResp}</span>
                   {resp.confirmed_at ? (
-                    <span className="text-xs text-green-600 whitespace-nowrap">
+                    <span className="text-xs text-emerald-600 whitespace-nowrap">
                       {new Date(resp.confirmed_at).toLocaleString('es-AR', {
                         day: '2-digit',
                         month: '2-digit',

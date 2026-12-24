@@ -447,7 +447,7 @@ export default function AlumnoConfigSheet({ alumnoId, alumnoNombre, instId, open
                         }}
                       >
                         {copied
-                          ? <><Check data-icon="inline-start" className="text-green-500" />Copiado</>
+                          ? <><Check data-icon="inline-start" className="text-emerald-500" />Copiado</>
                           : <><Copy data-icon="inline-start" />Copiar link</>
                         }
                       </Button>
@@ -617,7 +617,7 @@ export default function AlumnoConfigSheet({ alumnoId, alumnoNombre, instId, open
                         }}
                       >
                         {accesoLinkCopied
-                          ? <><Check data-icon="inline-start" className="text-green-500" />Copiado</>
+                          ? <><Check data-icon="inline-start" className="text-emerald-500" />Copiado</>
                           : <><Copy data-icon="inline-start" />Copiar link</>
                         }
                       </Button>

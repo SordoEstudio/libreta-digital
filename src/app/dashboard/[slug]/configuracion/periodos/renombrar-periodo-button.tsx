@@ -60,7 +60,7 @@ export default function RenombrarPeriodoButton({ instId, periodoId, periodoNombr
           autoFocus
         />
         <Button size="icon" variant="ghost" className="size-7" onClick={() => void handleSave()} disabled={loading}>
-          {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-green-600" />}
+          {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-emerald-600" />}
         </Button>
         <Button size="icon" variant="ghost" className="size-7" onClick={handleCancel} disabled={loading}>
           <X className="size-3.5" />

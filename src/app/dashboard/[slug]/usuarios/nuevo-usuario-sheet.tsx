@@ -205,7 +205,7 @@ export default function NuevoUsuarioSheet({ instId, roles, buttonLabel, sheetTit
                 </div>
                 <Button variant="outline" onClick={handleCopy} className="w-full">
                   {copied
-                    ? <><Check data-icon="inline-start" className="text-green-500" />Copiado</>
+                    ? <><Check data-icon="inline-start" className="text-emerald-500" />Copiado</>
                     : <><Copy data-icon="inline-start" />Copiar link</>
                   }
                 </Button>

@@ -86,7 +86,7 @@ export default function CerrarPeriodoSheet({ instId, periodoId, periodoNombre }:
             {!loading && preview && (
               <>
                 {preview.completo ? (
-                  <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     <CheckCircle2 className="size-4 mt-0.5 shrink-0" />
                     <span>Todos los datos están completos. Podés cerrar el período.</span>
                   </div>

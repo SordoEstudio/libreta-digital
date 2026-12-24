@@ -388,7 +388,7 @@ export default function CuadernoTabla({
           <button
             onClick={() => setShowLibreta(v => !v)}
             className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              showLibreta ? 'bg-sky-600 text-white border-sky-600' : 'text-muted-foreground hover:text-foreground'
+              showLibreta ? 'bg-primary text-primary-foreground border-primary' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Libreta ({(evalsLibreta ?? []).length})
@@ -398,7 +398,7 @@ export default function CuadernoTabla({
           <button
             onClick={() => setShowRecuperatorios(v => !v)}
             className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              showRecuperatorios ? 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950 dark:border-sky-700 dark:text-sky-300' : 'text-muted-foreground hover:text-foreground'
+              showRecuperatorios ? 'bg-accent border-primary/60 text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             +R
@@ -572,7 +572,7 @@ export default function CuadernoTabla({
                       const k = procesoKey(ev.id, alumno.id, dim?.id ?? null)
                       const rawVal = parseFloat(valoresLibreta[k] ?? ev.notasMap[notaKey(alumno.id, dim?.id ?? null)] ?? '')
                       const mainBg = notaAprobacion != null && Number.isFinite(rawVal)
-                        ? rawVal >= notaAprobacion ? 'bg-green-50/50 dark:bg-green-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
+                        ? rawVal >= notaAprobacion ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
                         : 'bg-sky-50/20'
                       const mainCell = (
                         <td key={`lib::${k}`} className={`px-1 py-1 ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/30' : ''}`}>
@@ -592,7 +592,7 @@ export default function CuadernoTabla({
                       const dimApproved = notaAprobacion != null && !isNaN(parentNota) && parentNota >= notaAprobacion
                       const recupRaw = parseFloat(valoresLibreta[rk] ?? ev.recuperatorio!.notasMap[notaKey(alumno.id, rDim?.id ?? null)] ?? '')
                       const recupBg = !dimApproved && notaAprobacion != null && Number.isFinite(recupRaw)
-                        ? recupRaw >= notaAprobacion ? 'bg-green-50/40 dark:bg-green-950/20' : 'bg-red-50/30 dark:bg-red-950/20'
+                        ? recupRaw >= notaAprobacion ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : 'bg-red-50/30 dark:bg-red-950/20'
                         : 'bg-sky-50/10'
                       const recupCell = (
                         <td key={`lib::recup::${rk}`} className="px-1 py-1 border-l border-border/20">
@@ -619,7 +619,7 @@ export default function CuadernoTabla({
                     return cols.map((dim, dimIdx) => {
                       const pv = parseFloat(valoresProceso[procesoKey(ev.id, alumno.id, dim?.id ?? null)] ?? '')
                       const procBg = ev.tipo === 'numerica' && notaAprobacion != null && Number.isFinite(pv)
-                        ? pv >= notaAprobacion ? 'bg-green-50/50 dark:bg-green-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
+                        ? pv >= notaAprobacion ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
                         : ''
                       return (
                         <td key={`${ev.id}::${dim?.id ?? '__'}`} className={`px-2 py-1 text-center ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/30' : ''}`}>

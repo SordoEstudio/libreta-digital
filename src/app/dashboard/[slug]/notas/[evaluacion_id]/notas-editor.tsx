@@ -329,7 +329,7 @@ export function NotasEditor({
                     const dimEligible = !eligibles || eligibles.get(alumno.id)?.has(dim.id)
                     const dimVal = valoresDim[alumno.id]?.[dim.id] ?? ''
                     const isAusenteDim = dimVal.toUpperCase() === 'A'
-                    const GREEN = 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700'
+                    const GREEN = 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700'
                     const RED   = 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
                     let inputStatusClass = ''
                     if (dimEligible && dimVal && !isAusenteDim) {
@@ -380,7 +380,7 @@ export function NotasEditor({
                       {(() => {
                         const sv = valores[alumno.id] ?? ''
                         const isAusente = sv.toUpperCase() === 'A'
-                        const GREEN = 'border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-700'
+                        const GREEN = 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700'
                         const RED   = 'border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-700'
                         let sc = ''
                         if (sv && !isAusente) {
@@ -448,7 +448,7 @@ export function NotasEditor({
                             aprobado = parseFloat(v) >= (notaAprobacion ?? Infinity)
                           }
                           return aprobado
-                            ? <span className="text-green-600 font-medium">✓ Aprobado</span>
+                            ? <span className="text-emerald-600 font-medium">✓ Aprobado</span>
                             : <span className="text-destructive font-medium">✗ Reprobado</span>
                         })()}
                       </TableCell>

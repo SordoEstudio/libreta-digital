@@ -39,6 +39,16 @@ La primera vez que accedés al boletín de un período publicado, el sistema te 
 - **Nota definitiva** del período
 - **Asistencia** — inasistencias por materia
 
+### Notas de seguimiento
+
+Cuando un docente comparte una evaluación de referencia, aparece un apartado **Notas de seguimiento** al final del boletín.
+
+- Muestra las evaluaciones compartidas por los docentes, agrupadas por materia
+- Si la evaluación tiene dimensiones, aparece una fila por criterio
+- Es independiente de las notas oficiales — no afecta la nota definitiva
+
+Cuando el docente comparte una nueva evaluación, recibís una notificación dentro de la plataforma (ícono de campana en el menú).
+
 ### Imprimir o guardar el boletín
 
 En **celular**: botones **Compartir** (para enviar por WhatsApp u otra app) y **Guardar** (guarda como PDF).

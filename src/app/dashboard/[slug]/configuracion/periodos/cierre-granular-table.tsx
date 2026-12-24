@@ -186,7 +186,7 @@ export default function CierreGranularTable({
                 </div>
               ) : preview ? (
                 preview.completo ? (
-                  <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-green-800">
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-emerald-800">
                     <CheckCircle2 className="size-4 mt-0.5 shrink-0" />
                     <span>Todos los datos están completos.</span>
                   </div>
@@ -266,7 +266,7 @@ export default function CierreGranularTable({
                   <TableCell className="font-medium">{curso.nombre}</TableCell>
                   <TableCell>
                     {publicado ? (
-                      <Badge className="bg-green-100 text-green-700 border-green-200">Publicado</Badge>
+                      <Badge variant="success">Publicado</Badge>
                     ) : cerrado ? (
                       <Badge variant="warning">Cerrado</Badge>
                     ) : (

@@ -48,7 +48,7 @@ export function OnboardingChecklist({ slug, tieneAño, tieneCursos, tieneMateria
         {steps.map(step => (
           <li key={step.href + step.label} className="flex items-center gap-2 text-sm">
             {step.done ? (
-              <CheckCircle2 className="size-4 shrink-0 text-green-600" />
+              <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
             ) : (
               <Circle className="size-4 shrink-0 text-muted-foreground" />
             )}

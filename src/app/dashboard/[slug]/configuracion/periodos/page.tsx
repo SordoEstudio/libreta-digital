@@ -144,7 +144,7 @@ export default async function AñosLectivosPage({ params }: Params) {
                 <>
                   {p.activo && <Badge>Activo</Badge>}
                   {estadoPeriodo === 'cerrado' && <Badge variant="secondary">Cerrado</Badge>}
-                  {estadoPeriodo === 'publicado' && <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">Publicado</Badge>}
+                  {estadoPeriodo === 'publicado' && <Badge variant="success">Publicado</Badge>}
                   {hayCursos && estadoPeriodo === 'abierto' && algunoCerradoOPublicado && <Badge variant="outline" className="text-xs text-muted-foreground">Parcial</Badge>}
                 </>
               )
@@ -204,7 +204,7 @@ export default async function AñosLectivosPage({ params }: Params) {
                       {año.nombre}
                       {año.activo && <Badge>Activo</Badge>}
                       {año.cerrado_at && <Badge variant="secondary">Año cerrado</Badge>}
-                      {año.publicado_at && <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">Boletín anual publicado</Badge>}
+                      {año.publicado_at && <Badge variant="success">Boletín anual publicado</Badge>}
                     </CardTitle>
                     <div className="flex items-center gap-1 flex-wrap">
                       {!año.activo && <ActivarAñoButton añoId={año.id} />}

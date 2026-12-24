@@ -105,6 +105,14 @@ Pasá el mouse por encima del nombre de la evaluación → aparece el ícono ↗
 
 Si un alumno desaprobó, la columna de recuperatorio (marcada **R**) aparece al lado de la evaluación original. Podés cargar la nota del recuperatorio directamente en esa columna.
 
+### Compartir una evaluación de referencia
+
+En la columna de **Referencia**, al pasar el mouse sobre el encabezado aparece el ícono de compartir. Al hacer clic se abre una confirmación. Si hay alumnos sin nota, aparece un aviso antes de confirmar.
+
+Una vez compartida, se muestra un indicador verde ✓ junto al nombre y los responsables reciben una notificación dentro de la plataforma. La evaluación queda visible en la libreta del alumno bajo el apartado **Notas de seguimiento**.
+
+> Esta acción no puede deshacerse.
+
 ---
 
 ## Cierre de período

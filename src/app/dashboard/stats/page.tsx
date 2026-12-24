@@ -18,7 +18,7 @@ export default async function StatsPage() {
 
   const stats = [
     { label: 'Instituciones', value: instituciones.count ?? 0, icon: Building2, color: 'text-blue-600' },
-    { label: 'Alumnos', value: alumnos.count ?? 0, icon: GraduationCap, color: 'text-green-600' },
+    { label: 'Alumnos', value: alumnos.count ?? 0, icon: GraduationCap, color: 'text-emerald-600' },
     { label: 'Usuarios', value: personas.count ?? 0, icon: Users, color: 'text-purple-600' },
     { label: 'Notas cargadas', value: notas.count ?? 0, icon: BookMarked, color: 'text-orange-600' },
   ]
