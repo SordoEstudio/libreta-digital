@@ -422,14 +422,14 @@ export default function CuadernoTabla({
             {/* Row 1: group labels */}
             <tr className="border-b bg-muted/20">
               <th className="min-w-44 sticky left-0 bg-muted" />
-              {showLibreta && (evalsLibreta ?? []).length > 0 && (
-                <th colSpan={libretaColCount} className="text-xs font-semibold text-sky-700 bg-sky-50/50 px-2 py-1 text-left border-b">
-                  Libreta {(evalsLibreta ?? []).length > 0 && (evalsLibreta ?? []).every(ev => isClosed(ev.periodo_id)) && <span className="ml-1 text-[10px] font-normal text-amber-600">(período cerrado)</span>}
+              {showProceso && evalRefsFiltradas.length > 0 && (
+                <th colSpan={procesoColCount} className="text-xs font-semibold text-muted-foreground px-2 py-1 text-left border-b">
+                  Referencia
                 </th>
               )}
-              {showProceso && evalRefsFiltradas.length > 0 && (
-                <th colSpan={procesoColCount} className="text-xs font-semibold text-muted-foreground px-2 py-1 text-left border-b border-l">
-                  Referencia
+              {showLibreta && (evalsLibreta ?? []).length > 0 && (
+                <th colSpan={libretaColCount} className={`text-xs font-semibold text-sky-700 bg-sky-50/50 px-2 py-1 text-left border-b ${showProceso && evalRefsFiltradas.length > 0 ? 'border-l-4 border-sky-200/80' : ''}`}>
+                  Libreta {(evalsLibreta ?? []).length > 0 && (evalsLibreta ?? []).every(ev => isClosed(ev.periodo_id)) && <span className="ml-1 text-[10px] font-normal text-amber-600">(período cerrado)</span>}
                 </th>
               )}
               {observacionesMap !== undefined && <th className="border-l" />}
@@ -441,32 +441,6 @@ export default function CuadernoTabla({
                 Alumno
               </th>
 
-              {/* Libreta eval names */}
-              {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
-                const mainCols = ev.dimensiones.length > 0 ? ev.dimensiones.length : 1
-                const mainDims = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
-                const visibleRecupCols = ev.recuperatorio
-                  ? mainDims.filter(dim => shouldShowRCol(ev, dim)).length
-                  : 0
-                const totalSpan = mainCols + visibleRecupCols
-                const drillUrl = `/dashboard/${slug}/notas/${ev.id}?from=cuaderno&materia_id=${materiaId}&periodo_id=${periodoId}`
-                return (
-                  <th key={`lib-ev::${ev.id}`}
-                      colSpan={totalSpan}
-                      className={`group text-center px-2 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50/40 ${evIdx > 0 ? 'border-l-2 border-border/50' : ''}`}>
-                    <div className="flex items-center justify-center gap-0.5">
-                      <span className="truncate max-w-24">{ev.nombre}</span>
-                      <Link href={drillUrl} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        <ExternalLink className="size-3" />
-                      </Link>
-                      {visibleRecupCols > 0 && (
-                        <span className="ml-1 text-[10px] font-normal text-sky-400/70 italic">+R</span>
-                      )}
-                    </div>
-                  </th>
-                )
-              })}
-
               {/* Referencia eval names */}
               {showProceso && evalRefsFiltradas.map((ev, evIdx) => {
                 const colSpan = ev.dimensiones.length > 0 ? ev.dimensiones.length : 1
@@ -475,7 +449,7 @@ export default function CuadernoTabla({
                   <th key={`proc-ev::${ev.id}`}
                       colSpan={colSpan}
                       style={evalColor ? { borderTop: `3px solid ${evalColor}` } : undefined}
-                      className={`group text-center px-2 py-1.5 text-xs font-semibold text-muted-foreground ${evIdx > 0 ? 'border-l-2 border-border/50' : 'border-l border-border/30'}`}>
+                      className={`group text-center px-2 py-1.5 text-xs font-semibold text-muted-foreground ${evIdx > 0 ? 'border-l-2 border-border/50' : ''}`}>
                     <div className="flex items-center justify-center gap-0.5">
                       {ev.compartidaAt && <CheckCircle2 className="size-2.5 text-emerald-500 shrink-0" />}
                       <span className="truncate max-w-24">{ev.nombre}</span>
@@ -498,12 +472,39 @@ export default function CuadernoTabla({
                 )
               })}
 
-              {/* Prom + Definitiva span 2 rows */}
+              {/* Prom — after Referencia, before Libreta */}
               {showProceso && evalRefsFiltradas.some(ev => ev.tipo === 'numerica') && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-20 border-l align-middle">
                   Prom.
                 </th>
               )}
+
+              {/* Libreta eval names */}
+              {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
+                const mainCols = ev.dimensiones.length > 0 ? ev.dimensiones.length : 1
+                const mainDims = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
+                const visibleRecupCols = ev.recuperatorio
+                  ? mainDims.filter(dim => shouldShowRCol(ev, dim)).length
+                  : 0
+                const totalSpan = mainCols + visibleRecupCols
+                const drillUrl = `/dashboard/${slug}/notas/${ev.id}?from=cuaderno&materia_id=${materiaId}&periodo_id=${periodoId}`
+                return (
+                  <th key={`lib-ev::${ev.id}`}
+                      colSpan={totalSpan}
+                      className={`group text-center px-2 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50/40 ${evIdx === 0 ? (showProceso && evalRefsFiltradas.length > 0 ? 'border-l-4 border-sky-200/80' : '') : 'border-l-2 border-border/50'}`}>
+                    <div className="flex items-center justify-center gap-0.5">
+                      <span className="truncate max-w-24 font-bold">{ev.nombre}</span>
+                      <Link href={drillUrl} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        <ExternalLink className="size-3" />
+                      </Link>
+                      {visibleRecupCols > 0 && (
+                        <span className="ml-1 text-[10px] font-normal text-sky-400/70 italic">+R</span>
+                      )}
+                    </div>
+                  </th>
+                )
+              })}
+
               {observacionesMap !== undefined && (
                 <th rowSpan={2} className="text-center px-2 py-2 font-medium text-xs text-muted-foreground min-w-24 border-l align-middle">
                   Obs.
@@ -515,6 +516,17 @@ export default function CuadernoTabla({
             <tr className="border-b bg-muted/10">
               {/* Alumno spanned from Row 2 */}
 
+              {/* Referencia dim names */}
+              {showProceso && evalRefsFiltradas.map((ev, evIdx) => {
+                const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
+                return cols.map((dim, dimIdx) => (
+                  <th key={`proc-dim::${ev.id}::${dim?.id ?? '__'}`}
+                      className={`text-center px-2 py-1 text-[10px] font-normal text-muted-foreground/70 ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/50' : ''}`}>
+                    {dim?.nombre ?? ''}
+                  </th>
+                ))
+              })}
+
               {/* Libreta dim names — interleaved dim | R | dim | R */}
               {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
                 const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
@@ -524,7 +536,7 @@ export default function CuadernoTabla({
                 return cols.flatMap((dim, dimIdx) => {
                   const dimCell = (
                     <th key={`lib-dim::${ev.id}::${dim?.id ?? '__'}`}
-                        className={`text-center px-2 py-1 text-[10px] font-normal text-sky-600/80 bg-sky-50/20 ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/50' : ''}`}>
+                        className={`text-center px-2 py-1 text-[10px] font-normal text-sky-600/80 bg-sky-50/20 ${dimIdx === 0 ? (evIdx === 0 ? (showProceso && evalRefsFiltradas.length > 0 ? 'border-l-4 border-sky-200/80' : '') : 'border-l-2 border-border/50') : ''}`}>
                       {dim?.nombre ?? ''}
                     </th>
                   )
@@ -539,18 +551,7 @@ export default function CuadernoTabla({
                   return [dimCell, rCell]
                 })
               })}
-
-              {/* Referencia dim names */}
-              {showProceso && evalRefsFiltradas.map((ev, evIdx) => {
-                const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
-                return cols.map((dim, dimIdx) => (
-                  <th key={`proc-dim::${ev.id}::${dim?.id ?? '__'}`}
-                      className={`text-center px-2 py-1 text-[10px] font-normal text-muted-foreground/70 ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/50' : 'border-l border-border/20'}`}>
-                    {dim?.nombre ?? ''}
-                  </th>
-                ))
-              })}
-              {/* Prom + Definitiva spanned from Row 2 */}
+              {/* Prom + Libreta spanned from Row 2 */}
             </tr>
           </thead>
           <tbody>
@@ -562,58 +563,7 @@ export default function CuadernoTabla({
                     {displayNombre(alumno)}
                   </td>
 
-                  {/* Libreta cells — interleaved dim | R | dim | R */}
-                  {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
-                    const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
-                    const rCols = ev.recuperatorio
-                      ? (ev.recuperatorio.dimensiones.length > 0 ? ev.recuperatorio.dimensiones : [null as null])
-                      : null
-                    return cols.flatMap((dim, dimIdx) => {
-                      const k = procesoKey(ev.id, alumno.id, dim?.id ?? null)
-                      const rawVal = parseFloat(valoresLibreta[k] ?? ev.notasMap[notaKey(alumno.id, dim?.id ?? null)] ?? '')
-                      const mainBg = notaAprobacion != null && Number.isFinite(rawVal)
-                        ? rawVal >= notaAprobacion ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
-                        : 'bg-sky-50/20'
-                      const mainCell = (
-                        <td key={`lib::${k}`} className={`px-1 py-1 ${dimIdx === 0 && evIdx > 0 ? 'border-l-2 border-border/30' : ''}`}>
-                          <Input
-                            value={valoresLibreta[k] ?? ''}
-                            onChange={e => setValoresLibreta(prev => ({ ...prev, [k]: e.target.value }))}
-                            disabled={isClosed(ev.periodo_id)}
-                            className={`h-7 w-16 text-center text-xs p-1 ${mainBg} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
-                            placeholder="—"
-                          />
-                        </td>
-                      )
-                      if (!rCols || !shouldShowRCol(ev, dim)) return [mainCell]
-                      const rDim = rCols[dimIdx]
-                      const rk = procesoKey(ev.recuperatorio!.id, alumno.id, rDim?.id ?? null)
-                      const parentNota = parseFloat(valoresLibreta[k] ?? ev.notasMap[notaKey(alumno.id, dim?.id ?? null)] ?? '')
-                      const dimApproved = notaAprobacion != null && !isNaN(parentNota) && parentNota >= notaAprobacion
-                      const recupRaw = parseFloat(valoresLibreta[rk] ?? ev.recuperatorio!.notasMap[notaKey(alumno.id, rDim?.id ?? null)] ?? '')
-                      const recupBg = !dimApproved && notaAprobacion != null && Number.isFinite(recupRaw)
-                        ? recupRaw >= notaAprobacion ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : 'bg-red-50/30 dark:bg-red-950/20'
-                        : 'bg-sky-50/10'
-                      const recupCell = (
-                        <td key={`lib::recup::${rk}`} className="px-1 py-1 border-l border-border/20">
-                          {dimApproved ? (
-                            <span className="flex h-7 w-14 items-center justify-center text-xs text-muted-foreground/40">—</span>
-                          ) : (
-                            <Input
-                              value={valoresLibreta[rk] ?? ''}
-                              onChange={e => setValoresLibreta(prev => ({ ...prev, [rk]: e.target.value }))}
-                              disabled={isClosed(ev.periodo_id)}
-                              className={`h-7 w-14 text-center text-xs p-1 ${recupBg} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
-                              placeholder="—"
-                            />
-                          )}
-                        </td>
-                      )
-                      return [mainCell, recupCell]
-                    })
-                  })}
-
-                  {/* Proceso cells */}
+                  {/* Proceso/Referencia cells */}
                   {showProceso && evalRefsFiltradas.map((ev, evIdx) => {
                     const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
                     return cols.map((dim, dimIdx) => {
@@ -646,6 +596,57 @@ export default function CuadernoTabla({
                       </span>
                     </td>
                   )}
+
+                  {/* Libreta cells — interleaved dim | R | dim | R */}
+                  {showLibreta && (evalsLibreta ?? []).map((ev, evIdx) => {
+                    const cols = ev.dimensiones.length > 0 ? ev.dimensiones : [null as null]
+                    const rCols = ev.recuperatorio
+                      ? (ev.recuperatorio.dimensiones.length > 0 ? ev.recuperatorio.dimensiones : [null as null])
+                      : null
+                    return cols.flatMap((dim, dimIdx) => {
+                      const k = procesoKey(ev.id, alumno.id, dim?.id ?? null)
+                      const rawVal = parseFloat(valoresLibreta[k] ?? ev.notasMap[notaKey(alumno.id, dim?.id ?? null)] ?? '')
+                      const mainBg = notaAprobacion != null && Number.isFinite(rawVal)
+                        ? rawVal >= notaAprobacion ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'bg-red-50/40 dark:bg-red-950/20'
+                        : 'bg-sky-50/20'
+                      const mainCell = (
+                        <td key={`lib::${k}`} className={`px-1 py-1 ${dimIdx === 0 ? (evIdx === 0 ? (showProceso && evalRefsFiltradas.length > 0 ? 'border-l-4 border-sky-200/80' : '') : 'border-l-2 border-border/30') : ''}`}>
+                          <Input
+                            value={valoresLibreta[k] ?? ''}
+                            onChange={e => setValoresLibreta(prev => ({ ...prev, [k]: e.target.value }))}
+                            disabled={isClosed(ev.periodo_id)}
+                            className={`h-7 w-16 text-center text-xs p-1 font-semibold ${mainBg} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
+                            placeholder="—"
+                          />
+                        </td>
+                      )
+                      if (!rCols || !shouldShowRCol(ev, dim)) return [mainCell]
+                      const rDim = rCols[dimIdx]
+                      const rk = procesoKey(ev.recuperatorio!.id, alumno.id, rDim?.id ?? null)
+                      const parentNota = parseFloat(valoresLibreta[k] ?? ev.notasMap[notaKey(alumno.id, dim?.id ?? null)] ?? '')
+                      const dimApproved = notaAprobacion != null && !isNaN(parentNota) && parentNota >= notaAprobacion
+                      const recupRaw = parseFloat(valoresLibreta[rk] ?? ev.recuperatorio!.notasMap[notaKey(alumno.id, rDim?.id ?? null)] ?? '')
+                      const recupBg = !dimApproved && notaAprobacion != null && Number.isFinite(recupRaw)
+                        ? recupRaw >= notaAprobacion ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : 'bg-red-50/30 dark:bg-red-950/20'
+                        : 'bg-sky-50/10'
+                      const recupCell = (
+                        <td key={`lib::recup::${rk}`} className="px-1 py-1 border-l border-border/20">
+                          {dimApproved ? (
+                            <span className="flex h-7 w-14 items-center justify-center text-xs text-muted-foreground/40">—</span>
+                          ) : (
+                            <Input
+                              value={valoresLibreta[rk] ?? ''}
+                              onChange={e => setValoresLibreta(prev => ({ ...prev, [rk]: e.target.value }))}
+                              disabled={isClosed(ev.periodo_id)}
+                              className={`h-7 w-14 text-center text-xs p-1 font-semibold ${recupBg} disabled:border-transparent disabled:bg-transparent disabled:opacity-100 disabled:shadow-none disabled:cursor-default disabled:text-foreground`}
+                              placeholder="—"
+                            />
+                          )}
+                        </td>
+                      )
+                      return [mainCell, recupCell]
+                    })
+                  })}
 
                   {/* Obs cell */}
                   {observacionesMap !== undefined && (
